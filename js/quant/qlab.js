@@ -20,6 +20,10 @@ export async function startQLab() {
   renderQLab();
 }
 export function stopQLab() {}
+// a worksheet link can open the lab on a trait (?open=qlab&trait=eggs)
+export function presetQLab(p) {
+  if (p.trait && TRAITS[p.trait] && p.trait !== P.trait) { P.trait = p.trait; P.h2 = TRAITS[p.trait].h2; }
+}
 
 export async function qlabStep(n = 1, how) {
   if (app.busy || !q.flock) return;

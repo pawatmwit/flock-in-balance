@@ -10,7 +10,7 @@ Play it at https://pawatmwit.github.io/flock-in-balance/
 ## Links from the lab worksheets
 
 - `?m=<mission id>` opens one mission, for example `?m=hawk` or `?m=qbreeder`.
-- `?open=list`, `?open=lab` or `?open=qlab` opens the mission list, the free lab or the Selection lab.
+- `?open=list`, `?open=lab` or `?open=qlab` opens the mission list, the free lab or the Selection lab. `?open=qlab&trait=eggs` opens the Selection lab on egg number.
 - `?lang=en` or `?lang=th` sets the language.
 
 Progress is saved in the browser under the key `flock-in-balance`. The worksheets at https://pawatmwit.github.io/animal-genetics-labs/ are on the same site, so they read each mission's answers and run results from there.

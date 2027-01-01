@@ -8,7 +8,7 @@ import { stage } from './ui/stage.js';
 import { buildDataCard, drawData, setTab, foldData, tabsNow } from './ui/datacard.js';
 import './quant/qstrings.js';
 import { q, setQFormation, toggleHand } from './quant/qapp.js';
-import { startQLab, stopQLab, renderQLab, qlabStep } from './quant/qlab.js';
+import { startQLab, stopQLab, renderQLab, qlabStep, presetQLab } from './quant/qlab.js';
 import { num, unitOf } from './quant/qcharts.js';
 import * as runner from './ui/runner.js';
 import { startLab, stopLab, renderLab, labStep } from './ui/lab.js';
@@ -391,7 +391,8 @@ addEventListener('resize', () => {
 });
 
 /* ---------- links from a lab worksheet ---------- */
-// ?m=<mission id> opens that mission, ?open=list|lab|qlab opens that screen, ?lang=en|th sets the language.
+// ?m=<mission id> opens that mission, ?open=list|lab|qlab opens that screen (with &trait=weight|eggs for qlab),
+// ?lang=en|th sets the language.
 // The worksheet and the game share this site's storage, so the worksheet reads the results by itself.
 function linkIn() {
   let p;
@@ -402,7 +403,10 @@ function linkIn() {
   ready.then(() => {
     const mi = m && missions.find(x => x.id === m);
     if (mi) go.open(mi);
-    else if (['list', 'lab', 'qlab'].includes(open)) show(open);
+    else if (['list', 'lab', 'qlab'].includes(open)) {
+      if (open === 'qlab' && p.get('trait')) presetQLab({ trait: p.get('trait') });
+      show(open);
+    }
   });
 }
 
