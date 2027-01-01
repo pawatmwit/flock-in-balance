@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flock in Balance</title>
+  <meta name="claude:search" content="A 3D population genetics game in English and Thai for first year animal science students. A flock of ceramic chickens carries the blue plumage gene, and the player breaks the Hardy-Weinberg assumptions one at a time: drift, selection, gene flow, mutation and non-random mating. Ten short missions, a free lab, live graphs, a chi-square test and a result file for homework.">
+  <meta name="theme-color" content="#f6f1e4">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./css/app.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body data-screen="cover">
+  <div id="stage"><canvas id="c" aria-hidden="true"></canvas><div id="flat" hidden></div></div>
+  <header id="toolbar" hidden></header>
+  <main id="main">
+    <section id="cover">
+      <div class="cover-head">
+        <h1 id="cover-title">Flock in Balance</h1>
+        <p id="cover-sub" class="cover-th" lang="th">ฝูงไก่ในสมดุล</p>
+        <p id="cover-line">Breed a flock of chickens and find out what changes its genes, and what does not.</p>
+      </div>
+      <div class="cover-foot">
+        <p id="loading" role="status">Loading the flock</p>
+        <div id="loadbar" aria-hidden="true"><i></i></div>
+        <div class="cover-buttons" id="cover-buttons"></div>
+        <div class="cover-links" id="cover-links"></div>
+      </div>
+    </section>
+    <section id="page" hidden tabindex="-1"></section>
+    <nav id="sheettabs" hidden></nav>
+    <aside id="panel" hidden></aside>
+    <section id="data" hidden></section>
+  </main>
+  <div id="birdcard" hidden role="dialog" aria-labelledby="bird-title"></div>
+  <div id="pop" hidden></div>
+  <p id="live" class="sr" aria-live="polite"></p>
+  <noscript><p class="noscript">This page needs JavaScript. หน้านี้ต้องเปิดใช้ JavaScript</p></noscript>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

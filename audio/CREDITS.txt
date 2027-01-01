@@ -1,0 +1,28 @@
+Sound in Chicken & Egg
+
+Music: made by Pawat Seritrakul with Google Flow (Lyria 4).
+ดนตรี: ภวัต เสรีตระกูล ทำด้วย Google Flow (Lyria 4)
+  1. Subtle Wonder (music-1.mp3)
+  2. Night Solved (music-2.mp3)
+  3. Quiet Porcelain (music-3.mp3)
+  4. Curious Motion (music-4.mp3)
+
+Recordings (all CC0, https://creativecommons.org/publicdomain/zero/1.0/). Cut, faded, filtered above 150 to 250 Hz and levelled for the game.
+Copies taken from the ESC-50 dataset (https://github.com/karoldvl/ESC-50), whose list gives these titles, authors and licenses.
+
+- "Chickens in the hen house, in a farm in the south of Patagonia" by felix.blume, https://freesound.org/people/felix.blume/sounds/187549/ (hen clucks)
+- "Polish hen cackling.wav" by eksaa, https://freesound.org/people/eksaa/sounds/232495/ (hen clucks, egg cackle)
+- "rooster_crows_inside.aif" by jsbarrett, https://freesound.org/people/jsbarrett/sounds/200334/ (short rooster call)
+- "rooster_crows_outside.aif" by jsbarrett, https://freesound.org/people/jsbarrett/sounds/200339/ (short rooster call)
+- "Rooster - Crow 2 - 96kHz.wav" by JarredGibb, https://freesound.org/people/JarredGibb/sounds/233160/ (crow)
+
+Built for this game by computer (no recording): chick peeps, eggshell cracks and crackle, the egg set down in the nest,
+wing flutters, footsteps and landings, the ceramic dish, wooden taps and pips, clay ticks, page turns, coins,
+the growing swell, and the short wooden xylophone notes and tunes.
+
+The chick peeps follow published descriptions of the calls of contented chicks (short notes that mostly rise in pitch,
+with most energy between 2 and 6 kHz), and avoid the falling notes of distress calls:
+- Marx, G., Schmidt, A., & Leppelt, J. (2001). Was koennen Kueken uns sagen? Lohmann Information, 1/2001.
+  https://www.lohmann-information.com//content/l_i_1_01_artikel5.pdf
+- Maldarelli, G., Dissegna, A., Ravignani, A., & Chiandetti, C. (2024). Chicks produce consonant, sometimes jazzy, sounds.
+  Biology Letters, 20, 20240374. https://doi.org/10.1098/rsbl.2024.0374
