@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab Worksheet 12: Populations in a computer · 710 114 Animal Genetics</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Lora:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#F6F4EA; --surface:#FFFDF6; --ink:#1E2B27; --muted:#52615B; --line:#DCD5C1;
+  --brand:#2F6F5E; --brand-ink:#FFFFFF; --brand-soft:#E3EEE8; --gold:#B8862A; --gold-soft:#F3E4BE;
+  --ok:#2F7D4F; --ok-soft:#DDEFE3; --bad:#A23B2A; --bad-soft:#F6DEDA;
+  --scope:#13211D; --scope-ring:#2C3F38; --slot:#EEF2EC; --slot-line:#B9CBBF; --slot-ink:#4C5F57;
+  --chr:#DCD3E6; --band:#3E3054; --chr-line:#8D82A2;
+  --head:'Lora','Noto Serif Thai',Georgia,serif; --body:'IBM Plex Sans Thai',system-ui,Arial,sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111916; --surface:#18221E; --ink:#E8EEEA; --muted:#A6B3AD; --line:#2D3A35;
+    --brand:#62B39B; --brand-ink:#0D1613; --brand-soft:#1E2E28; --gold:#E0B456; --gold-soft:#3A3120;
+    --ok:#6CC08E; --ok-soft:#173225; --bad:#E58470; --bad-soft:#3A1E19;
+    --scope:#0A110F; --scope-ring:#22312B; --slot:#1D2925; --slot-line:#3B5047; --slot-ink:#A6B3AD;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111916; --surface:#18221E; --ink:#E8EEEA; --muted:#A6B3AD; --line:#2D3A35;
+  --brand:#62B39B; --brand-ink:#0D1613; --brand-soft:#1E2E28; --gold:#E0B456; --gold-soft:#3A3120;
+  --ok:#6CC08E; --ok-soft:#173225; --bad:#E58470; --bad-soft:#3A1E19;
+  --scope:#0A110F; --scope-ring:#22312B; --slot:#1D2925; --slot-line:#3B5047; --slot-ink:#A6B3AD;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.bar h1{font-family:var(--head);font-weight:600;font-size:20px;margin:0;flex:1 1 280px}
+.who{font-size:14px;color:var(--muted)}
+nav.steps{max-width:1080px;margin:0 auto;padding:0 20px 12px;display:flex;gap:6px;overflow-x:auto}
+nav.steps button{flex:none;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+nav.steps button[aria-current="step"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+nav.steps button.done::after{content:" ✓";color:var(--ok)}
+nav.steps button[aria-current="step"].done::after{color:var(--brand-ink)}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+section.step{display:none}
+section.step.on{display:block}
+h2{font-family:var(--head);font-weight:600;font-size:28px;line-height:1.2;margin:0 0 6px}
+h3{font-size:19px;margin:28px 0 8px}
+.th{color:var(--gold)}
+p.lead{max-width:72ch;color:var(--muted);margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+label.field{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;max-width:420px}
+textarea{max-width:100%;min-height:84px;resize:vertical}
+.q{margin:16px 0}
+.q p{margin:0 0 6px;font-weight:600}
+.opts label{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+.opts label:hover{background:var(--brand-soft)}
+.opts input{margin-top:5px}
+.fb{font-size:15px;margin-top:4px;padding:6px 10px;border-radius:8px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-soft);color:var(--ink)} .fb.bad{background:var(--bad-soft);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+button.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;background:var(--brand);color:var(--brand-ink)}
+button.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+button.btn.quiet{background:transparent;color:var(--muted);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.score{font-weight:700}
+.note{font-size:15px;color:var(--muted)}
+.ws{width:100%;height:auto;display:block;border-radius:14px;background:var(--surface);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+.chr{cursor:grab}
+.chr.sel .hit{stroke:var(--gold);stroke-width:2.5}
+.chr.dragging{cursor:grabbing}
+.slot{fill:var(--slot);stroke:var(--slot-line);stroke-width:1.2}
+.slot.ok{fill:var(--ok-soft);stroke:var(--ok);stroke-width:2.5}
+.slot.bad{fill:var(--bad-soft);stroke:var(--bad);stroke-width:2.5}
+.slotnum{font-family:var(--body);font-size:15px;fill:var(--slot-ink);text-anchor:middle}
+.micro{cursor:pointer}
+.micro.counted ellipse{fill:var(--gold)}
+.tbl{border-collapse:collapse;width:100%;max-width:720px;font-size:16px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--muted)}
+.pill{display:inline-block;background:var(--gold-soft);border-radius:999px;padding:2px 10px;font-weight:600;color:var(--ink)}
+.copybox{width:100%;max-width:100%;min-height:160px;font-size:14px}
+@media (max-width:600px){body{font-size:16px} h2{font-size:24px}}
+.badge.cur{display:inline-block;margin-left:8px;padding:1px 10px;border-radius:999px;background:var(--gold-soft);border:1px solid var(--gold);font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+
+<style>
+.links a{color:var(--brand);font-weight:700}
+.simbox{border-left:5px solid var(--gold);padding:10px 14px;margin:10px 0;background:var(--card);border-radius:8px}
+.ptab{border-collapse:collapse;width:100%;max-width:760px}
+.ptab td,.ptab th{border:1px solid var(--line);padding:6px;text-align:center}
+.ptab input{max-width:100px;text-align:center}
+.flag{font-weight:700}.flag.ok{color:#1E6B4A}.flag.bad{color:#9E3F2B}
+</style>
+<!--BIL-CSS--><style>.th2{display:block;font-size:.9em;font-weight:400;color:var(--muted,#5E6E68);margin-top:2px;line-height:1.45}
+.th2.inl{display:inline;margin:0 0 0 .4em;font-size:.85em}
+button .th2,.btn .th2{color:inherit;opacity:.85}
+.fb .th2{color:inherit;opacity:.9}
+.homebtn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--brand);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.homebtn:hover{border-color:var(--brand)}
+.sitefoot{margin:40px auto 24px;max-width:880px;padding:18px 20px;border-top:1px solid var(--line);text-align:center;font-size:13px;line-height:1.6;color:var(--muted,#5E6E68)}
+.sitefoot p{margin:2px 0}.sitefoot b{color:var(--brand)}
+
+html[data-lang="en"] .th2,html[data-lang="en"] .th,html[data-lang="en"] .thi{display:none!important}
+.langsw{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.langsw button{font:inherit;font-size:13px;font-weight:700;border:0;background:transparent;color:var(--muted,#5E6E68);padding:6px 12px;cursor:pointer;white-space:nowrap}
+.langsw button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink,#fff)}
+.mission{border-left:6px solid var(--gold,#C99A2E);background:var(--brand-soft,#EEF3F0);border-radius:12px;padding:14px 18px;margin:16px 0}
+.mission .mtag{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--brand)}
+.mission .mtext{margin:0;font-weight:600;line-height:1.5}
+.mission .th2{margin-top:6px}
+.hintrow{margin:4px 0 0}
+.hintbtn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--brand);border-radius:999px;padding:3px 12px;cursor:pointer}
+.hintbtn:hover{border-color:var(--brand)}
+.hintbox{margin-top:6px;padding:8px 12px;border-left:4px solid var(--gold,#C99A2E);background:var(--brand-soft,#EEF3F0);border-radius:8px;font-size:15px}
+.hintbox p{margin:0 0 6px}.hintbox p:last-child{margin-bottom:0}.hintbox .th2{margin-top:2px}
+.starters{flex-wrap:wrap;gap:6px;margin:6px 0 4px;align-items:center}
+.starters:not(.thi),html:not([data-lang="en"]) .starters.thi{display:flex}
+.starters .stl{font-size:13px;color:var(--muted,#5E6E68);margin-right:2px}
+.starters .chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--brand);border-radius:999px;padding:3px 10px;cursor:pointer}
+.starters .chip:hover{border-color:var(--brand)}
+.starters .chip.line{border-color:var(--gold,#C99A2E)}
+.prog{max-width:1080px;margin:0 auto;padding:0 20px 10px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted,#5E6E68)}
+.prog[hidden]{display:none}
+.prog .ptxt{white-space:nowrap;font-weight:600}
+.prog .pbar{display:flex;gap:4px;flex:1;max-width:320px}
+.prog .pbar i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.prog .pbar i.done{background:var(--ok,#1E6B4A)}.prog .pbar i.cur{background:var(--gold,#C99A2E)}
+.ptime{margin:0 0 10px;font-size:14px;color:var(--muted,#5E6E68)}
+.partdone{margin:10px 0;padding:8px 12px;border-radius:10px;background:var(--ok-soft,#DDEFE6);font-weight:600}
+.partdone[hidden]{display:none}
+.need{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 18px;margin:12px 0}
+.need .ntag{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--brand)}
+.need ul{margin:0;padding-left:0;list-style:none}
+.need li{padding:3px 0}
+.need li::before{content:"\2610\00a0";color:var(--brand)}
+.backup{margin:10px 0 14px;border:1px dashed var(--line);border-radius:12px;padding:8px 14px;background:var(--card)}
+.backup summary{cursor:pointer;font-weight:600;color:var(--brand)}
+.bkhost .bkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px;margin:10px 0}
+.bkhost label{font-size:14px;display:block}
+.bkhost input[type=number]{width:100%;max-width:140px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.bkhost .bkout{font-size:14px;margin-top:8px}
+.bkhost table{border-collapse:collapse;margin:6px 0}
+.bkhost td,.bkhost th{border:1px solid var(--line);padding:4px 10px;text-align:center;font-size:14px}
+.bkhost svg{width:100%;max-width:620px;height:auto;display:block;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+</style><script>try{if(localStorage.getItem("lab_lang")==="en")document.documentElement.setAttribute("data-lang","en")}catch(e){}</script><!--/BIL-CSS--></head>
+<body>
+<header>
+  <div class="bar"><!--BIL-HOME--><a class="homebtn" href="../index.html">← Home<span class="thi"> · หน้าหลัก</span></a><!--/BIL-HOME-->
+    <h1>Lab Worksheet 12 · Populations in a computer</h1>
+    <span class="who" id="who">710 114 Animal Genetics</span>
+  </div>
+  <nav class="steps" aria-label="Worksheet parts" id="steps"></nav>
+</header>
+<main>
+
+<section class="step" id="s-start" data-title="Start">
+  <h2>Before you begin <span class="th">· ก่อนเริ่ม</span></h2>
+  <p class="lead">Calculate frequencies for real-looking herds, then play missions in Flock in Balance, a chicken flock game, and record what happens to your own flock. Part D (more missions) is optional and not graded. Answers save in this browser, so use the same device and the same browser for the worksheet and the game.</p>
+  <div class="mission no-th"><p class="mtag">MISSION <span class="th2 inl">· ภารกิจ</span></p><p class="mtext">Is this herd in balance? Calculate allele and genotype frequencies, then use population models to see what happens when size, selection, migration or luck change the gene pool.</p><p class="th2">ฝูงนี้อยู่ในสมดุลหรือไม่ คำนวณความถี่อัลลีลและจีโนไทป์ แล้วใช้แบบจำลองประชากรดูว่าเกิดอะไรขึ้นเมื่อขนาดประชากร การคัดเลือก การย้ายถิ่น หรือความบังเอิญเปลี่ยนกลุ่มยีน</p></div>
+  <div class="need no-th"><p class="ntag">WHAT YOU NEED <span class="th2 inl">· สิ่งที่ต้องเตรียม</span></p><ul><li>A phone, tablet or laptop with internet. A laptop or tablet gives the biggest view of the flock<span class="thi"> · โทรศัพท์ แท็บเล็ต หรือแล็ปท็อปที่ต่ออินเทอร์เน็ต แล็ปท็อปหรือแท็บเล็ตจะเห็นฝูงไก่ได้ใหญ่ที่สุด</span></li><li>This worksheet. The game opens on top of it from the Play buttons<span class="thi"> · ใบงานนี้ เกมจะเปิดทับใบงานเมื่อกดปุ่ม Play</span></li><li>Calculator<span class="thi"> · เครื่องคิดเลข</span></li><li>Class 12 slides for reference<span class="thi"> · สไลด์ครั้งที่ 12 ไว้เปิดดู</span></li></ul></div>
+  <div class="card">
+    <label class="field" for="f-name">Full name</label><input type="text" id="f-name" autocomplete="name">
+    <label class="field" for="f-id">Student ID</label><input type="text" id="f-id" inputmode="numeric">
+    <label class="field" for="f-group">Lab group</label><input type="text" id="f-group">
+  </div>
+  <div class="card links no-th">
+    <h3 style="margin-top:0">The game: Flock in Balance<span class="thi"> · เกม ฝูงไก่ในสมดุล</span></h3>
+    <p style="margin:6px 0">Parts B, C and D use <a href="/flock-in-balance/" target="_blank" rel="noopener">Flock in Balance</a>, a 3D game with a flock of chickens that carries the blue plumage gene. Each mission has its own Play button in this worksheet. The game opens on top of this page, and when you come back, your flock's numbers are already in the tables.<span class="th2">ส่วน B, C และ D ใช้เกม ฝูงไก่ในสมดุล ซึ่งเป็นเกม 3 มิติที่มีฝูงไก่ที่มียีนสีขนเทาฟ้า แต่ละภารกิจมีปุ่ม Play ในใบงานนี้ เกมจะเปิดทับหน้านี้ และเมื่อกลับมา ตัวเลขจากฝูงไก่ของคุณจะอยู่ในตารางแล้ว</span></p>
+    <p class="note">Fill in your name and student ID above first: the game uses them, and your student ID sets your flock's random numbers, so every student gets a different flock. If the game will not load, each part has a simple simulator as a backup.<span class="thi"> · กรอกชื่อและรหัสนักศึกษาด้านบนก่อน เกมจะใช้ข้อมูลนี้ และรหัสนักศึกษากำหนดตัวเลขสุ่มของฝูงไก่ นักศึกษาแต่ละคนจึงได้ฝูงไม่เหมือนกัน ถ้าเกมไม่โหลด แต่ละส่วนมีตัวจำลองอย่างง่ายสำรองไว้</span></p>
+  </div>
+  <table class="tbl" aria-label="Parts of this worksheet">
+    <tr><th>Part</th><th>What you do</th><th>Time</th></tr>
+    <tr><td>Start</td><td>Your details and the mission</td><td>5 min</td></tr>
+    <tr><td>A</td><td>Herd calculations · คำนวณ</td><td>25 min</td></tr>
+    <tr><td>B</td><td>Flock in Balance: equilibrium, selection, migration · สมดุล การคัดเลือก การย้ายถิ่น</td><td>30 min</td></tr>
+    <tr><td>C</td><td>Flock in Balance: drift and effective size · การเปลี่ยนแปลงแบบสุ่มและ Ne</td><td>20 min</td></tr>
+    <tr><td>E</td><td>Explain · อธิบาย</td><td>10 min</td></tr>
+    <tr><td>D</td><td>More missions · ภารกิจเพิ่มเติม</td><td>Optional, not graded · ไม่บังคับ ไม่คิดคะแนน</td></tr>
+    <tr><th>Total</th><th>Core path: Start, A, B, C and E (Part D is optional)</th><th>90 min</th></tr>
+  </table>
+  <p class="note">Questions tagged "For the curious, not graded" and all of Part D (Optional, not graded) give feedback, but they do not count toward your score or completion.</p>
+  <div class="row"><button class="btn" data-go="A">Start Part A</button></div>
+</section>
+
+<section class="step" id="s-A" data-title="A · Herds">
+  <h2>Part A · Herd calculations <span class="th">· คำนวณจากข้อมูลฝูง</span></h2>
+  <p class="lead">The herds are invented but realistic. Keep full values while you work. Round only the final answer, to 3 significant figures.</p>
+  <div class="simbox"><p style="margin:0 0 4px"><b>Formulas from Class 12</b><span class="thi"> · สูตรจากครั้งที่ 12</span></p>
+    <ul style="margin:0;padding-left:20px">
+      <li>Allele frequency: p = (2 × AA + Aa) ÷ (2 × N), q = 1 − p. Genotype frequency = animals with it ÷ N.</li>
+      <li>Hardy–Weinberg: AA = p², Aa = 2pq, aa = q². Expected count = frequency × N.</li>
+      <li>χ² = Σ (O − E)² ÷ E, with df = 3 − 1 − 1 = 1 and critical value 3.84.</li>
+      <li>Recessive defect: q = √(affected frequency), carriers = 2pq.</li>
+      <li>Ne = 4 × Nm × Nf ÷ (Nm + Nf).</li>
+      <li>For the curious: ΔF = 1 ÷ (2Ne); migration q′ = (1 − m) q + m × qₘ.</li>
+      <li>Grading up: the imported share after n crosses = 1 − 0.5ⁿ.</li>
+    </ul><p class="th2">p = (2 × AA + Aa) ÷ (2 × N) · q = รากที่สองของความถี่สัตว์ป่วย · พาหะ = 2pq · ใช้ค่าเต็มระหว่างคำนวณ ปัดเฉพาะคำตอบสุดท้าย</p></div>
+  <div id="A-qs"></div>
+  <div class="row"><button class="btn" id="A-check">Check Part A</button><span class="score" id="A-score"></span></div>
+  <div class="row"><button class="btn ghost" data-go="B">Next: Part B</button></div>
+</section>
+
+<section class="step" id="s-B" data-title="B · Forces">
+  <h2>Part B · Flock in Balance: what moves p <span class="th">· ฝูงไก่ในสมดุล: อะไรทำให้ p เปลี่ยน</span></h2>
+  <div class="simbox no-th"><p style="margin:0">Flock in Balance is a chicken flock game. One gene sets the plumage colour: <i>bl</i><sup>+</sup><i>bl</i><sup>+</sup> black, <i>Bl</i><i>bl</i><sup>+</sup> blue, <i>Bl</i><i>Bl</i> splash. We follow p, the frequency of <i>Bl</i>.</p>
+    <ol style="margin:6px 0 0;padding-left:22px"><li>Press <b>Play</b> on a mission. The game opens over this page.</li><li>Answer the questions inside the game. The game scores them.</li><li>Press <b>Back to worksheet</b>. Your flock's numbers fill the green boxes by themselves.</li></ol>
+    <p class="th2">ยีนหนึ่งคู่กำหนดสีขน ดำ (<i>bl</i><sup>+</sup><i>bl</i><sup>+</sup>) เทาฟ้า (<i>Bl</i><i>bl</i><sup>+</sup>) สแปลช (<i>Bl</i><i>Bl</i>) เราติดตาม p คือความถี่ของ <i>Bl</i> กด Play เกมจะเปิดทับหน้านี้ ตอบคำถามในเกม แล้วกด กลับไปที่ใบงาน ตัวเลขจากฝูงไก่ของคุณจะเติมลงในช่องสีเขียวเอง</p></div>
+  <div data-fib-who></div>
+  <details class="backup no-th"><summary>Game not loading? Use the simple simulator<span class="thi"> · เกมไม่โหลด? ใช้ตัวจำลองในหน้านี้</span></summary><p class="note" style="margin:6px 0">Use the settings written under each mission, then type your numbers into the table boxes yourself.<span class="thi"> · ตั้งค่าตามที่เขียนไว้ใต้แต่ละภารกิจ แล้วพิมพ์ตัวเลขลงในตารางเอง</span></p><div class="bkhost" data-mode="fish"></div></details>
+  <div class="card"><h3 style="margin-top:0">B1 · Equilibrium <span class="th">· สมดุล</span></h3>
+    <div data-fib-mission="balance" data-note="A truck brings 200 black and 200 splash birds. They mate at random. Watch the genotype shares and p." data-note-th="รถบรรทุกนำไก่ดำ 200 ตัวและสแปลช 200 ตัวมา ให้ผสมพันธุ์แบบสุ่ม ดูสัดส่วนจีโนไทป์และค่า p"></div>
+    <table class="ptab fibtab no-th"><tr><th>Your flock<span class="thi"> · ฝูงของคุณ</span></th><th>Value<span class="thi"> · ค่า</span></th></tr><tbody id="B1-t"></tbody></table>
+    <p class="note no-th">Simple simulator: 400 birds, start p = 0.5, all fitness 1, no migration or mutation, 6 generations.<span class="thi"> · ตัวจำลอง: 400 ตัว p เริ่มต้น 0.5 ความเหมาะสมเท่ากันหมด ไม่มีการย้ายถิ่นหรือกลายพันธุ์ 6 รุ่น</span></p></div>
+  <div class="card"><h3 style="margin-top:0">B2 · Selection <span class="th">· การคัดเลือก</span></h3>
+    <div data-fib-mission="hawk" data-note="A hawk finds pale chicks more easily. Chances of growing up: black 1.0, blue 0.8, splash 0.4." data-note-th="เหยี่ยวจับลูกไก่สีอ่อนได้ง่ายกว่า โอกาสรอดจนโต ดำ 1.0 เทาฟ้า 0.8 สแปลช 0.4"></div>
+    <table class="ptab fibtab no-th"><tr><th>Your flock<span class="thi"> · ฝูงของคุณ</span></th><th>Value<span class="thi"> · ค่า</span></th></tr><tbody id="B2-t"></tbody></table>
+    <p class="note no-th">Simple simulator: 400 birds, start p = 0.5, fitness black 1, blue 0.8, splash 0.4, 11 generations.<span class="thi"> · ตัวจำลอง: 400 ตัว p เริ่มต้น 0.5 ความเหมาะสม ดำ 1 เทาฟ้า 0.8 สแปลช 0.4 จำนวน 11 รุ่น</span></p></div>
+  <div class="card"><h3 style="margin-top:0">B3 · Migration <span class="th">· การย้ายถิ่น</span></h3>
+    <div data-fib-mission="rooster" data-note="Your flock starts at p = 0.10. The neighbor's flock is at p = 0.90, and 1 bird in 10 comes over the fence each generation." data-note-th="ฝูงของคุณเริ่มที่ p = 0.10 ฝูงข้างบ้านมี p = 0.90 และไก่ 1 ใน 10 ตัวข้ามรั้วมาทุกรุ่น"></div>
+    <table class="ptab fibtab no-th"><tr><th>Your flock<span class="thi"> · ฝูงของคุณ</span></th><th>Value<span class="thi"> · ค่า</span></th></tr><tbody id="B3-t"></tbody></table>
+    <p class="note no-th">Simple simulator: 400 birds, start p = 0.1, migration 0.1, migrant p = 0.9, 41 generations.<span class="thi"> · ตัวจำลอง: 400 ตัว p เริ่มต้น 0.1 อัตราการย้ายถิ่น 0.1 p ของผู้ย้ายเข้า 0.9 จำนวน 41 รุ่น</span></p></div>
+  <div class="card"><h3 style="margin-top:0">B4 · Mutation <span class="badge cur">For the curious, not graded<span class="thi"> · สำหรับผู้สนใจ ไม่คิดคะแนน</span></span></h3>
+    <div data-fib-mission="feather" data-note="500 black birds and a very small mutation rate. How long until the first blue bird? Answer question 7 below." data-note-th="ไก่ดำ 500 ตัวกับอัตราการกลายพันธุ์ที่ต่ำมาก นานแค่ไหนจึงจะเห็นไก่เทาฟ้าตัวแรก ตอบข้อ 7 ด้านล่าง"></div></div>
+  <div id="B-qs"></div>
+  <div class="row"><button class="btn" id="B-check">Check Part B</button><span class="score" id="B-score"></span></div>
+  <div class="row"><button class="btn ghost" data-go="C">Next: Part C</button></div>
+</section>
+
+<section class="step" id="s-C" data-title="C · Drift">
+  <h2>Part C · Drift and small flocks <span class="th">· การเปลี่ยนแปลงแบบสุ่มและฝูงขนาดเล็ก</span></h2>
+  <div class="simbox no-th"><p style="margin:0">Two more missions in Flock in Balance. In The flood, luck alone picks the survivors. In Too few roosters, a flock of 100 birds drifts like a much smaller one. Each mission also runs ten flocks side by side and shows them as faint lines.</p>
+    <p class="th2">อีกสองภารกิจในเกม ในน้ำท่วมฟาร์ม โชคเพียงอย่างเดียวเลือกว่าตัวไหนรอด ในพ่อไก่น้อยเกินไป ฝูง 100 ตัวเปลี่ยนแปลงแบบสุ่มเหมือนฝูงที่เล็กกว่ามาก แต่ละภารกิจยังรันฝูงสิบฝูงพร้อมกันเป็นเส้นจาง ๆ ด้วย</p>
+    <p class="note" style="margin:6px 0 0">Link to class: drift is the chance change of allele frequency from one generation to the next. It is strongest in small populations, and small means a small effective size, Ne, not only few animals.<span class="thi"> · เชื่อมกับห้องเรียน การเปลี่ยนแปลงแบบสุ่มคือความถี่แอลลีลที่เปลี่ยนเพราะความบังเอิญในแต่ละรุ่น เกิดแรงที่สุดในประชากรขนาดเล็ก และเล็กในที่นี้หมายถึงขนาดประชากรที่แท้จริง (Ne) ไม่ใช่แค่จำนวนสัตว์</span></p></div>
+  <div data-fib-who></div>
+  <details class="backup no-th"><summary>Game not loading? Use the simple simulator<span class="thi"> · เกมไม่โหลด? ใช้ตัวจำลองในหน้านี้</span></summary><p class="note" style="margin:6px 0">Run ten flocks of 8 birds, then ten of 200, both from p = 0.5. For Too few roosters, work out Ne with the formula and use it as the flock size.<span class="thi"> · รันฝูง 8 ตัวสิบฝูง แล้วฝูง 200 ตัวสิบฝูง เริ่มที่ p = 0.5 ทั้งคู่ สำหรับพ่อไก่น้อยเกินไป ให้คำนวณ Ne จากสูตรแล้วใช้เป็นขนาดฝูง</span></p><div class="bkhost" data-mode="drift"></div></details>
+  <div class="card"><h3 style="margin-top:0">C1 · A bottleneck and drift <span class="th">· คอขวดและการเปลี่ยนแปลงแบบสุ่ม</span></h3>
+    <div data-fib-mission="flood" data-note="The river floods. Only 8 of 200 birds survive, picked by luck, not by colour." data-note-th="น้ำท่วม ไก่ 200 ตัวเหลือรอดเพียง 8 ตัว โดยโชคช่วย ไม่ใช่เพราะสีขน"></div>
+    <table class="ptab fibtab no-th"><tr><th>Your flocks<span class="thi"> · ฝูงของคุณ</span></th><th>Value<span class="thi"> · ค่า</span></th></tr><tbody id="C1-t"></tbody></table></div>
+  <div class="card"><h3 style="margin-top:0">C2 · Effective population size <span class="th">· ขนาดประชากรที่แท้จริง (Ne)</span></h3>
+    <div data-fib-mission="few" data-note="A farm keeps 100 breeding birds: 2 roosters and 98 hens." data-note-th="ฟาร์มเลี้ยงพ่อแม่พันธุ์ 100 ตัว เป็นพ่อไก่ 2 ตัวและแม่ไก่ 98 ตัว"></div>
+    <table class="ptab fibtab no-th"><tr><th>Your flocks<span class="thi"> · ฝูงของคุณ</span></th><th>Value<span class="thi"> · ค่า</span></th></tr><tbody id="C2-t"></tbody></table></div>
+  <div id="C-qs"></div>
+  <div class="row"><button class="btn" id="C-check">Check Part C</button><span class="score" id="C-score"></span></div>
+  <div class="row"><button class="btn ghost" data-go="E">Next: Part E</button><button class="btn quiet" data-go="D">Optional: Part D</button></div>
+</section>
+
+<section class="step" id="s-D" data-title="D · More missions (optional)" data-opt="1">
+  <h2>Part D · More missions <span class="th">· ภารกิจเพิ่มเติม</span></h2>
+  <p class="note"><b>Optional, not graded.</b> Play any of these if you have time. They are not in the 90-minute core.<span class="thi"> · ไม่บังคับ ไม่คิดคะแนน เล่นได้ถ้ามีเวลา ไม่อยู่ในเวลาหลัก 90 นาที</span></p>
+  <div data-fib-who></div>
+  <div class="card">
+    <div data-fib-mission="count" data-note="How to read the flock: count birds and allele copies, then find p and q." data-note-th="อ่านฝูงไก่ให้เป็น นับไก่และจำนวนแอลลีล แล้วหา p และ q"></div>
+    <div data-fib-mission="blue" data-note="Breeding blue with blue only. What do the chicks look like?" data-note-th="ผสมเทาฟ้ากับเทาฟ้าเท่านั้น ลูกไก่จะเป็นอย่างไร"></div>
+    <div data-fib-mission="feathersame" data-note="Hens that choose a rooster of their own colour, and brother-sister pens." data-note-th="แม่ไก่เลือกพ่อไก่สีเดียวกัน และคอกพี่น้องผสมกัน"></div>
+    <div data-fib-mission="detective" data-note="Three farms, three cases. Which force is at work on each farm?" data-note-th="สามฟาร์ม สามคดี ฟาร์มไหนมีแรงอะไรทำงานอยู่"></div>
+  </div>
+  <div id="D-qs"></div>
+  <div class="row"><button class="btn" id="D-check">Check Part D</button><span class="score" id="D-score"></span></div>
+  <div class="row"><button class="btn ghost" data-go="E">Next: Part E</button></div>
+</section>
+
+<section class="step" id="s-E" data-title="E · Explain">
+  <h2>Part E · Explain <span class="th">· อธิบาย</span></h2>
+  <p class="lead">Write 2–4 sentences for each, in English or Thai, using your own results.</p>
+  <div id="E-qs"></div>
+  <div class="row"><button class="btn" data-go="R">See my summary</button></div>
+</section>
+
+<section class="step" id="s-R" data-title="Summary">
+  <h2>Summary <span class="th">· สรุปผล</span></h2>
+  <p class="lead">Take a screenshot of this page, or copy the summary text, and submit it the way your instructor tells you.</p>
+  <div class="card" id="R-body"></div>
+  <div class="row"><button class="btn ghost" id="R-copy">Copy summary as text</button><button class="btn quiet" id="R-reset">Start over on this device</button></div>
+  <textarea class="copybox" id="R-text" readonly aria-label="Summary text" hidden></textarea>
+</section>
+
+</main>
+<!--BIL-FOOT--><footer class="sitefoot no-th">
+  <p><b>Asst. Prof. Pawat Seritrakul, PhD</b><span class="thi"> · ผศ.ดร.ภวัต เสรีตระกูล</span></p>
+  <p>710 114 Animal Genetics<span class="thi"> · พันธุศาสตร์สัตว์</span></p>
+  <p>Animal Science Program<span class="thi"> · หลักสูตรสัตวศาสตร์</span></p>
+  <p>Faculty of Animal Sciences and Agricultural Technology, Silpakorn University<span class="thi"> · คณะสัตวศาสตร์และเทคโนโลยีการเกษตร มหาวิทยาลัยศิลปากร</span></p>
+</footer>
+<!--/BIL-FOOT-->
+
+<!--FIB-BRIDGE--><style>
+.fibm{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--bg)}
+.fibm-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.fibm-h b{font-size:17px}
+.fibst{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--line);color:var(--ink)}
+.fibst.done{background:var(--ok-soft);color:var(--ok)}
+.fibst.go{background:var(--gold-soft);color:var(--ink)}
+.fibm .row{margin:10px 0 0}
+a.btn{display:inline-block;text-decoration:none;font-weight:600;border-radius:10px;padding:9px 16px}
+a.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+.fibtab td input{max-width:140px}
+.fibtab td.lab{text-align:left}
+.fibtag{display:inline-block;font-size:12px;font-weight:700;color:var(--ok);margin-left:6px;white-space:nowrap}
+input.fromgame{background:var(--ok-soft);border-color:var(--ok)}
+.fibwho{font-size:15px;margin:10px 0;padding:8px 12px;border-radius:10px;background:var(--brand-soft)}
+.fibwho.warn{background:var(--bad-soft)}
+.fibov{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+.fibov[hidden]{display:none}
+.fibbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.fibbar .fibt{font-family:var(--head);font-weight:600;flex:1 1 160px}
+.fibbar a{color:var(--brand);font-weight:700;font-size:14px}
+.fibov iframe{flex:1;width:100%;border:0;background:#f6f1e4}
+body.fibopen{overflow:hidden}
+</style>
+<script>
+/* Flock in Balance bridge. The game (/flock-in-balance/) and this worksheet are on the same site,
+   so the worksheet reads the game's saved progress (localStorage "flock-in-balance") directly. */
+window.FIB = (function(){
+  "use strict";
+  var KEY = "flock-in-balance", BASE = "/flock-in-balance/", subs = [];
+  var M = {
+    count:["Count the flock","นับฝูงไก่",9], balance:["Half and half","ครึ่งต่อครึ่ง",8], flood:["The flood","น้ำท่วมฟาร์ม",6],
+    hawk:["The hawk","เหยี่ยวมาแล้ว",6], blue:["Only blue, please","ขอแต่สีเทาฟ้า",4], rooster:["The neighbor's roosters","ไก่จากบ้านข้าง ๆ",5],
+    feather:["A new feather","ขนสีใหม่",5], feathersame:["Birds of a feather","ขนสีเดียวอยู่ด้วยกัน",6], few:["Too few roosters","พ่อไก่น้อยเกินไป",6],
+    detective:["Flock detective","นักสืบฝูงไก่",3], qgenes:["Many genes, one curve","ยีนหลายคู่รวมเป็นกราฟระฆังคว่ำเส้นเดียว",6],
+    qh2:["Do chicks look like their parents?","ลูกไก่เหมือนพ่อแม่แค่ไหน",5], qbreeder:["The breeder's equation","สมการของนักปรับปรุงพันธุ์",11],
+    qgens:["Selection over many generations","คัดเลือกหลายรุ่น",7], qgenomic:["Genomic selection","การคัดเลือกจีโนม",6]
+  };
+  function read(){ try{ return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){ return {}; } }
+  function rec(id){ var m = read().missions; return m && m[id] ? m[id] : null; }
+  function step(id, sid){ var r = rec(id); return r && r.steps && r.steps[sid] ? r.steps[sid] : null; }
+  function obs(id, key){ var r = rec(id); return r && r.obs && r.obs[key] ? r.obs[key] : null; }
+  function num(x){ if (x == null) return NaN; var s = String(typeof x === "object" ? (x.en != null ? x.en : "") : x).replace(/\u2212/g, "-").replace(/,/g, "").trim(), pc = /%$/.test(s); s = s.replace(/%$/, ""); var v = s === "" ? NaN : Number(s); return pc ? v / 100 : v; }
+  // the right answer for the student's own flock, as the game worked it out (only once the step is done)
+  function answer(id, sid){ var s = step(id, sid); return s && s.done && s.answer ? num(s.answer) : NaN; }
+  function answerPct(id, sid){ var s = step(id, sid); if (!s || !s.done || !s.answer) return NaN; var t = String(s.answer.en || ""); return /%$/.test(t) ? Number(t.replace(/%$/, "").replace(/\u2212/g, "-")) : num(s.answer) * 100; }
+  function points(id){ var r = rec(id), n = 0; if (!r || !r.steps) return 0; Object.keys(r.steps).forEach(function(k){ n += r.steps[k].points || 0; }); return n; }
+  function status(id){ var r = rec(id); if (!r) return "none"; if (r.done) return "done"; return Object.keys(r.steps || {}).length || (r.obs && Object.keys(r.obs).length) || r.at ? "go" : "none"; }
+  function title(id){ return M[id] ? M[id][0] : id; }
+  function titleTh(id){ return M[id] ? M[id][1] : ""; }
+  function maxPts(id){ return M[id] ? M[id][2] : 0; }
+  function langParam(){ try{ return localStorage.getItem("lab_lang") === "en" ? "&lang=en" : ""; }catch(e){ return ""; } }
+  function url(q){ return BASE + "?" + q + langParam(); }
+  // the game asks for a name and ID before the first mission: give it the worksheet's, if it has none yet
+  function syncId(info){
+    if (!info || !(info.id || info.name)) return;
+    var s = read();
+    if (s.id && (s.id.id || s.id.name)) return;
+    s.id = {name: info.name || "", id: info.id || "", group: info.group || ""};
+    if (!s.missions || !Object.keys(s.missions).length) s.seed = null;
+    try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
+  }
+  function gameId(){ var s = read(); return s.id || null; }
+  /* ---------- the game over the worksheet ---------- */
+  var ov = null, lastFocus = null;
+  function build(){
+    if (ov) return ov;
+    ov = document.createElement("div"); ov.className = "fibov no-th"; ov.hidden = true; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Flock in Balance");
+    ov.innerHTML = '<div class="fibbar"><span class="fibt">Flock in Balance<span class="thi"> \u00b7 \u0e1d\u0e39\u0e07\u0e44\u0e01\u0e48\u0e43\u0e19\u0e2a\u0e21\u0e14\u0e38\u0e25</span></span>'
+      + '<a id="fib-tab" target="_blank" rel="noopener">Open in a new tab<span class="thi"> \u00b7 \u0e40\u0e1b\u0e34\u0e14\u0e43\u0e19\u0e41\u0e17\u0e47\u0e1a\u0e43\u0e2b\u0e21\u0e48</span></a>'
+      + '<button type="button" class="btn" id="fib-x">\u2190 Back to worksheet<span class="thi"> \u00b7 \u0e01\u0e25\u0e31\u0e1a\u0e44\u0e1b\u0e17\u0e35\u0e48\u0e43\u0e1a\u0e07\u0e32\u0e19</span></button></div>'
+      + '<iframe id="fib-f" title="Flock in Balance game" allow="fullscreen; autoplay"></iframe>';
+    document.body.appendChild(ov);
+    ov.querySelector("#fib-x").addEventListener("click", close);
+    ov.querySelector("#fib-tab").addEventListener("click", function(){ setTimeout(close, 50); });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !ov.hidden) close(); });
+    return ov;
+  }
+  function open(q, info){
+    syncId(info);
+    build(); lastFocus = document.activeElement;
+    var u = url(q);
+    ov.querySelector("#fib-tab").href = u;
+    ov.querySelector("#fib-f").src = u;
+    ov.hidden = false; document.body.classList.add("fibopen");
+    ov.querySelector("#fib-x").focus();
+  }
+  function close(){
+    if (!ov || ov.hidden) return;
+    ov.hidden = true; document.body.classList.remove("fibopen");
+    ov.querySelector("#fib-f").src = "about:blank"; // stops the 3D scene
+    refresh();
+    if (lastFocus && lastFocus.focus) try{ lastFocus.focus(); }catch(e){}
+  }
+  function refresh(){ subs.forEach(function(fn){ try{ fn(); }catch(e){ console.warn(e); } }); }
+  function onChange(fn){ subs.push(fn); }
+  window.addEventListener("storage", function(e){ if (e.key === KEY || e.key === null) refresh(); });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) refresh(); });
+  /* ---------- a mission card: title, status, Play ---------- */
+  var ST = {none:["Not started","\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e40\u0e23\u0e34\u0e48\u0e21"], go:["In progress","\u0e01\u0e33\u0e25\u0e31\u0e07\u0e40\u0e25\u0e48\u0e19"], done:["Done","\u0e40\u0e2a\u0e23\u0e47\u0e08\u0e41\u0e25\u0e49\u0e27"]};
+  function card(el, info){
+    var id = el.getAttribute("data-fib-mission"), st = status(id), p = points(id), note = el.getAttribute("data-note") || "", noteTh = el.getAttribute("data-note-th") || "";
+    var h = '<div class="fibm no-th"><div class="fibm-h"><b>' + title(id) + '</b><span class="thi">' + titleTh(id) + '</span>'
+      + '<span class="fibst ' + st + '">' + ST[st][0] + '<span class="thi"> \u00b7 ' + ST[st][1] + '</span>' + (st === "none" ? "" : ' \u00b7 ' + p + ' / ' + maxPts(id) + ' game points<span class="thi"> \u0e04\u0e30\u0e41\u0e19\u0e19\u0e43\u0e19\u0e40\u0e01\u0e21</span>') + '</span></div>'
+      + (note ? '<p class="note" style="margin:6px 0 0">' + note + (noteTh ? '<span class="th2">' + noteTh + '</span>' : '') + '</p>' : '')
+      + '<div class="row"><button type="button" class="btn" data-play="' + id + '">' + (st === "done" ? "Play again" : st === "go" ? "Continue" : "Play") + '<span class="thi"> \u00b7 ' + (st === "done" ? "\u0e40\u0e25\u0e48\u0e19\u0e2d\u0e35\u0e01\u0e04\u0e23\u0e31\u0e49\u0e07" : st === "go" ? "\u0e40\u0e25\u0e48\u0e19\u0e15\u0e48\u0e2d" : "\u0e40\u0e25\u0e48\u0e19") + '</span></button>'
+      + '<a class="btn ghost" href="' + url("m=" + id) + '" target="_blank" rel="noopener">Open in a new tab<span class="thi"> \u00b7 \u0e40\u0e1b\u0e34\u0e14\u0e43\u0e19\u0e41\u0e17\u0e47\u0e1a\u0e43\u0e2b\u0e21\u0e48</span></a></div></div>';
+    if (el.getAttribute("data-h") === h) return;
+    el.setAttribute("data-h", h); el.innerHTML = h;
+    el.querySelector("[data-play]").addEventListener("click", function(){ open("m=" + id, info()); });
+    el.querySelector("a.btn").addEventListener("click", function(){ syncId(info()); });
+  }
+  function cards(info){ document.querySelectorAll("[data-fib-mission]").forEach(function(el){ card(el, info); }); }
+  // who the game thinks the student is, beside the worksheet's own details
+  function who(el, info){
+    var i = info(), g = gameId(), h, warn = false;
+    if (g && g.id && i.id && g.id !== i.id){ warn = true;
+      h = 'The game on this device is saved under student ID <b>' + esc(g.id) + '</b>, but your worksheet says <b>' + esc(i.id) + '</b>. The tables show the game\u2019s flock. If this is not your game, ask your instructor before you go on.<span class="th2">\u0e40\u0e01\u0e21\u0e1a\u0e19\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e19\u0e35\u0e49\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e44\u0e27\u0e49\u0e14\u0e49\u0e27\u0e22\u0e23\u0e2b\u0e31\u0e2a\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32 ' + esc(g.id) + ' \u0e41\u0e15\u0e48\u0e43\u0e1a\u0e07\u0e32\u0e19\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e40\u0e1b\u0e47\u0e19 ' + esc(i.id) + ' \u0e15\u0e32\u0e23\u0e32\u0e07\u0e41\u0e2a\u0e14\u0e07\u0e1d\u0e39\u0e07\u0e44\u0e01\u0e48\u0e02\u0e2d\u0e07\u0e40\u0e01\u0e21 \u0e16\u0e49\u0e32\u0e44\u0e21\u0e48\u0e43\u0e0a\u0e48\u0e40\u0e01\u0e21\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13 \u0e43\u0e2b\u0e49\u0e16\u0e32\u0e21\u0e1c\u0e39\u0e49\u0e2a\u0e2d\u0e19\u0e01\u0e48\u0e2d\u0e19\u0e17\u0e33\u0e15\u0e48\u0e2d</span>'; }
+    else if (g && (g.id || g.name)) h = 'The game is saved under ' + esc(g.name || "") + (g.id ? ', ' + esc(g.id) : '') + '. Its answers and your flock\u2019s numbers come back to this worksheet.<span class="th2">\u0e40\u0e01\u0e21\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e44\u0e27\u0e49\u0e43\u0e19\u0e0a\u0e37\u0e48\u0e2d ' + esc(g.name || "") + (g.id ? ' ' + esc(g.id) : '') + ' \u0e04\u0e33\u0e15\u0e2d\u0e1a\u0e41\u0e25\u0e30\u0e15\u0e31\u0e27\u0e40\u0e25\u0e02\u0e08\u0e32\u0e01\u0e1d\u0e39\u0e07\u0e44\u0e01\u0e48\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e08\u0e30\u0e01\u0e25\u0e31\u0e1a\u0e21\u0e32\u0e17\u0e35\u0e48\u0e43\u0e1a\u0e07\u0e32\u0e19\u0e19\u0e35\u0e49</span>';
+    else h = 'The game will use the name and student ID from your Start page, so fill them in first. Your student ID also sets your flock\u2019s random numbers.<span class="th2">\u0e40\u0e01\u0e21\u0e08\u0e30\u0e43\u0e0a\u0e49\u0e0a\u0e37\u0e48\u0e2d\u0e41\u0e25\u0e30\u0e23\u0e2b\u0e31\u0e2a\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32\u0e08\u0e32\u0e01\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e49\u0e19 \u0e01\u0e23\u0e2d\u0e01\u0e43\u0e2b\u0e49\u0e04\u0e23\u0e1a\u0e01\u0e48\u0e2d\u0e19 \u0e23\u0e2b\u0e31\u0e2a\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32\u0e22\u0e31\u0e07\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e15\u0e31\u0e27\u0e40\u0e25\u0e02\u0e2a\u0e38\u0e48\u0e21\u0e02\u0e2d\u0e07\u0e1d\u0e39\u0e07\u0e44\u0e01\u0e48\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e14\u0e49\u0e27\u0e22</span>';
+    var html = '<div class="fibwho no-th' + (warn ? ' warn' : '') + '">' + h + '</div>';
+    if (el.getAttribute("data-h") !== html){ el.setAttribute("data-h", html); el.innerHTML = html; }
+  }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  return {read:read, rec:rec, step:step, obs:obs, answer:answer, answerPct:answerPct, points:points, status:status, title:title, titleTh:titleTh, maxPts:maxPts,
+    open:open, close:close, url:url, syncId:syncId, onChange:onChange, refresh:refresh, cards:cards, who:who};
+})();
+</script><!--/FIB-BRIDGE-->
+
+<script>
+(function(){
+"use strict";
+var KEY = "lw12-710114-v2";
+var state = load() || {v:1, step:"start", info:{name:"",id:"",group:""}, A:{}, B:{d:{}}, C:{d:{}}, D:{d:{}}, E:{}, checked:{}};
+function load(){ try{ var s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+var saveT = null;
+function save(){ clearTimeout(saveT); saveT = setTimeout(function(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }, 250); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function parseNum(s){ if (s == null) return NaN; s = String(s).trim().replace(/,/g, "").replace(/%$/, ""); var m = s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); if (m) return Number(m[1]) / Number(m[2]); return s === "" ? NaN : Number(s); }
+function close(a, b, tol){ return isFinite(a) && Math.abs(a - b) <= tol; }
+
+/* ---------- navigation ---------- */
+var order = ["start","A","B","C","D","E","R"], stepsNav = $("steps");
+order.forEach(function(s){ var b = document.createElement("button"); b.type = "button"; b.dataset.step = s; b.textContent = $("s-"+s).dataset.title; b.addEventListener("click", function(){ go(s); }); stepsNav.appendChild(b); });
+function refreshNav(){ stepsNav.querySelectorAll("button").forEach(function(b){ if (b.dataset.step === state.step) b.setAttribute("aria-current","step"); else b.removeAttribute("aria-current"); b.classList.toggle("done", !!state.checked[b.dataset.step]); }); }
+function go(s){ state.step = s; save(); order.forEach(function(x){ $("s-"+x).classList.toggle("on", x === s); }); refreshNav(); if (s === "R") renderSummary(); try{ window.scrollTo(0,0); }catch(e){} }
+document.querySelectorAll("[data-go]").forEach(function(b){ b.addEventListener("click", function(){ go(b.dataset.go); }); });
+function confirmTap(btn, label, action){ var armed = false, t = null, orig = btn.textContent; btn.addEventListener("click", function(){ if (armed){ clearTimeout(t); armed = false; btn.textContent = orig; action(); return; } armed = true; btn.textContent = label; t = setTimeout(function(){ armed = false; btn.textContent = orig; }, 4000); }); }
+["name","id","group"].forEach(function(k){ var f = $("f-"+k); f.value = state.info[k] || ""; f.addEventListener("input", function(){ state.info[k] = f.value.trim(); updateWho(); save(); }); });
+function updateWho(){ var i = state.info; $("who").textContent = (i.name || "Name not entered") + (i.id ? ", " + i.id : ""); }
+updateWho();
+
+/* ---------- question helpers ---------- */
+function buildQs(part, host, list){
+  var h = "";
+  list.forEach(function(q){
+    var BADGE = q.opt ? " <span class='badge cur'>Optional, not graded<span class='thi'> \u00b7 \u0e44\u0e21\u0e48\u0e1a\u0e31\u0e07\u0e04\u0e31\u0e1a \u0e44\u0e21\u0e48\u0e04\u0e34\u0e14\u0e04\u0e30\u0e41\u0e19\u0e19</span></span>" : q.curious ? " <span class='badge cur'>For the curious, not graded<span class='thi'> \u00b7 \u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e1c\u0e39\u0e49\u0e2a\u0e19\u0e43\u0e08 \u0e44\u0e21\u0e48\u0e04\u0e34\u0e14\u0e04\u0e30\u0e41\u0e19\u0e19</span></span>" : "";
+    h += "<div class='q" + (q.curious || q.opt ? " cur" : "") + "'>";
+    if (q.t === "mc"){ h += "<p>" + q.n + ". " + q.q + BADGE + "</p><div class='opts'>"; q.o.forEach(function(o, j){ h += "<label><input type='radio' name='" + part + "-" + q.k + "' value='" + j + "'> <span>" + o + "</span></label>"; }); h += "</div>"; }
+    else h += "<label class='field' for='" + part + "-" + q.k + "'>" + q.n + ". " + q.q + BADGE + "</label><input type='text' id='" + part + "-" + q.k + "' inputmode='decimal' style='max-width:200px'>";
+    h += "<div class='fb' id='fb-" + part + "-" + q.k + "'></div></div>";
+  });
+  $(host).innerHTML = h;
+  list.forEach(function(q){
+    if (q.t === "mc") document.querySelectorAll("input[name='" + part + "-" + q.k + "']").forEach(function(r){ if (String(state[part][q.k]) === r.value) r.checked = true; r.addEventListener("change", function(){ state[part][q.k] = Number(r.value); save(); }); });
+    else { var e = $(part + "-" + q.k); e.value = state[part][q.k] || ""; e.addEventListener("input", function(){ state[part][q.k] = e.value; save(); }); }
+  });
+}
+function checkList(part, list, show){
+  var n = 0;
+  list.forEach(function(q){
+    var ok = isOk(part, q);
+    if (ok && !q.curious && !q.opt) n++;
+    if (show){ var f = $("fb-" + part + "-" + q.k); f.className = "fb show " + (ok ? "ok" : "bad"); var ft = ok ? "Correct. " + (q.why || "") : "Not yet. " + (q.hint || "Check the lecture formula."); if (f.getAttribute("data-ft") !== ft){ f.textContent = ft; f.setAttribute("data-ft", ft); } }
+  });
+  return n;
+}
+function isOk(part, q){ var v = state[part][q.k], a = typeof q.a === "function" ? q.a() : q.a; return q.t === "mc" ? v === a : close(parseNum(v), a, q.tol || 0); }
+function graded(list){ return list.filter(function(q){ return !q.curious && !q.opt; }).length; }
+function dataTable(part, host, rows, cols){
+  $(host).innerHTML = rows.map(function(r){ return "<tr><td>" + r[1] + "</td>" + cols.map(function(c){ var k = r[0] + "_" + c; return "<td><input type='text' inputmode='decimal' id='" + part + "-d-" + k + "' value='" + esc(state[part].d[k] || "") + "'></td>"; }).join("") + "</tr>"; }).join("");
+  rows.forEach(function(r){ cols.forEach(function(c){ var k = r[0] + "_" + c, e = $(part + "-d-" + k); e.addEventListener("input", function(){ state[part].d[k] = e.value; save(); if (part === "B") summB(); if (part === "C") summC(); if (part === "D") summD(); }); }); });
+}
+function dv(part, k){ return parseNum(state[part].d[k]); }
+
+/* ---------- PART A ---------- */
+var AQ = [
+ {n:1, k:"a1", t:"num", q:"Shorthorn herd: 196 red (RR), 168 roan (RW), 36 white (WW). Frequency of R (3 significant figures)?", a:0.70, tol:0.0005, why:"(2 × 196 + 168) ÷ 800 = 0.700."},
+ {n:2, k:"a2", t:"num", q:"How many roan animals would Hardy–Weinberg predict in that herd of 400?", a:168, tol:0.5, why:"2 × 0.7 × 0.3 × 400 = 168: the herd is in equilibrium."},
+ {n:3, k:"a3", t:"num", q:"A second herd of 400: 220 RR, 120 RW, 60 WW. Frequency of R?", a:0.70, tol:0.0005, why:"(440 + 120) ÷ 800 = 0.700."},
+ {n:4, k:"a4", t:"num", q:"χ² for the second herd against Hardy–Weinberg expectations (3 significant figures)", a:32.6531, tol:0.05, why:"2.9388 + 13.7143 + 16.0000 = 32.6531, so χ² = 32.7 (3 significant figures).", hint:"Expected 196, 168, 36; sum (O − E)² ÷ E. Round only the final answer to 3 significant figures."},
+ {n:5, k:"a5", t:"mc", q:"With df = 1 (critical value 3.84), what do you conclude about the second herd?", o:["It is in equilibrium","It departs from equilibrium: too few heterozygotes, e.g. inbreeding","It departs: too many heterozygotes"], a:1},
+ {n:6, k:"a6", t:"num", q:"1 calf in 2,500 is born with a recessive defect. Estimate the carrier frequency (3 significant figures).", a:0.0392, tol:0.00006, why:"q = 0.02, 2pq = 2 × 0.98 × 0.02 = 0.0392.", hint:"q = √(1/2,500); carriers = 2pq. Round only the final answer to 3 significant figures."},
+ {n:7, k:"a7", t:"num", q:"1,000 cows are bred to 10 bulls. Ne (3 significant figures)?", a:4 * 10 * 1000 / 1010, tol:0.05, why:"4 × 10 × 1,000 ÷ 1,010 = 39.604, so Ne = 39.6 (3 significant figures).", hint:"Ne = 4 × Nm × Nf ÷ (Nm + Nf). Round only the final answer to 3 significant figures."},
+ {n:8, k:"a8", t:"num", curious:1, q:"Inbreeding increase per generation at that Ne, in % (3 significant figures)", a:100 / (2 * (4 * 10 * 1000 / 1010)), tol:0.005, why:"1 ÷ (2 × 39.604) = 0.012625, so 1.26% (3 significant figures).", hint:"Use the full value of Ne from question 7, not the rounded one. Round only the final answer to 3 significant figures."},
+ {n:9, k:"a9", t:"num", curious:1, q:"A native herd has q = 0.15. A quarter of next generation's genes come from imported semen with q = 0.6, so m = 0.25 and qₘ = 0.6. New q (3 significant figures)?", a:0.2625, tol:0.0006, why:"0.75 × 0.15 + 0.25 × 0.6 = 0.2625, so q = 0.263 (3 significant figures).", hint:"q′ = (1 − m) q + m × qₘ = 0.75 × 0.15 + 0.25 × 0.6. Round only the final answer to 3 significant figures."},
+ {n:10, k:"a10", t:"num", q:"Grading up: what % of an imported breed does a 5th-cross animal carry (3 significant figures)?", a:96.875, tol:0.05, why:"1 − 0.5⁵ = 0.96875, so 96.9% (3 significant figures)."}
+];
+buildQs("A", "A-qs", AQ);
+function checkA(show){ return checkList("A", AQ, show); }
+$("A-check").addEventListener("click", function(){ var n = checkA(true); $("A-score").textContent = "Score: " + n + " / " + graded(AQ); state.checked.A = true; save(); refreshNav(); });
+
+/* ---------- results from the game (Flock in Balance) ---------- */
+function gv(x){ return typeof x === "number" && isFinite(x); }
+function fmtv(v, dp){ if (!gv(v)) return ""; var f = Math.pow(10, dp); return String(Math.round(v * f) / f); }
+function ob(id, key, f){ var o = FIB.obs(id, key); return o && gv(o[f]) ? o[f] : NaN; }
+function resTable(part, host, rows){
+  $(host).innerHTML = rows.map(function(r){ return "<tr><td class='lab'>" + r.en + "<span class='thi'> \u00b7 " + r.th + "</span></td><td><input type='text' inputmode='decimal' id='" + part + "-d-" + r.k + "' aria-label='" + esc(r.en.replace(/<[^>]+>/g, "")) + "'><span class='fibtag' id='" + part + "-t-" + r.k + "'></span></td></tr>"; }).join("");
+  rows.forEach(function(r){ var e = $(part + "-d-" + r.k); e.value = state[part].d[r.k] || ""; e.addEventListener("input", function(){ state[part].d[r.k] = e.value; save(); }); });
+}
+function fillTable(part, rows){
+  var changed = false;
+  rows.forEach(function(r){ var v = r.get(), e = $(part + "-d-" + r.k), tag = $(part + "-t-" + r.k);
+    if (gv(v)){ var s = fmtv(v, r.dp == null ? 3 : r.dp); if (state[part].d[r.k] !== s){ state[part].d[r.k] = s; changed = true; } if (e.value !== s) e.value = s; e.readOnly = true; e.classList.add("fromgame"); if (!tag.innerHTML) tag.innerHTML = "from the game<span class='thi'> \u00b7 \u0e08\u0e32\u0e01\u0e40\u0e01\u0e21</span>"; }
+    else if (e.readOnly){ e.readOnly = false; e.classList.remove("fromgame"); tag.innerHTML = ""; }
+  });
+  if (changed) save();
+}
+var P_ = "p (<i>Bl</i>)";
+var B1R = [
+ {k:"b1chi0", en:"\u03c7\u00b2 of the truck flock, before mating", th:"\u03c7\u00b2 \u0e02\u0e2d\u0e07\u0e1d\u0e39\u0e07\u0e08\u0e32\u0e01\u0e23\u0e16\u0e1a\u0e23\u0e23\u0e17\u0e38\u0e01 \u0e01\u0e48\u0e2d\u0e19\u0e1c\u0e2a\u0e21\u0e1e\u0e31\u0e19\u0e18\u0e38\u0e4c", dp:2, get:function(){ return FIB.answer("balance", "chi0"); }},
+ {k:"b1chi1", en:"\u03c7\u00b2 after one generation of random mating", th:"\u03c7\u00b2 \u0e2b\u0e25\u0e31\u0e07\u0e1c\u0e2a\u0e21\u0e1e\u0e31\u0e19\u0e18\u0e38\u0e4c\u0e41\u0e1a\u0e1a\u0e2a\u0e38\u0e48\u0e21 1 \u0e23\u0e38\u0e48\u0e19", dp:2, get:function(){ return FIB.answer("balance", "chi1"); }},
+ {k:"b1p0", en:P_ + " before mating", th:"\u0e01\u0e48\u0e2d\u0e19\u0e1c\u0e2a\u0e21\u0e1e\u0e31\u0e19\u0e18\u0e38\u0e4c", get:function(){ return ob("balance", "run-4", "p0"); }},
+ {k:"b1p1", en:P_ + " after 1 generation", th:"\u0e2b\u0e25\u0e31\u0e07 1 \u0e23\u0e38\u0e48\u0e19", get:function(){ return ob("balance", "run-4", "p1"); }},
+ {k:"b1p6", en:P_ + " after 6 generations", th:"\u0e2b\u0e25\u0e31\u0e07 6 \u0e23\u0e38\u0e48\u0e19", get:function(){ return ob("balance", "run-7", "p1"); }}
+];
+var B2R = [
+ {k:"b2p0", en:P_ + " at the start", th:"\u0e15\u0e2d\u0e19\u0e40\u0e23\u0e34\u0e48\u0e21", get:function(){ return ob("hawk", "run-4", "p0"); }},
+ {k:"b2pred", en:"p\u2032 from the formula, one generation on", th:"p\u2032 \u0e08\u0e32\u0e01\u0e2a\u0e39\u0e15\u0e23 \u0e2b\u0e25\u0e31\u0e07 1 \u0e23\u0e38\u0e48\u0e19", dp:2, get:function(){ return FIB.answer("hawk", "pnext"); }},
+ {k:"b2p1", en:P_ + " after 1 generation", th:"\u0e2b\u0e25\u0e31\u0e07 1 \u0e23\u0e38\u0e48\u0e19", get:function(){ return ob("hawk", "run-4", "p1"); }},
+ {k:"b2p11", en:P_ + " after 11 generations", th:"\u0e2b\u0e25\u0e31\u0e07 11 \u0e23\u0e38\u0e48\u0e19", get:function(){ return ob("hawk", "run-7", "p1"); }}
+];
+var B3R = [
+ {k:"b3pred", en:"p\u2032 from the formula, one generation on", th:"p\u2032 \u0e08\u0e32\u0e01\u0e2a\u0e39\u0e15\u0e23 \u0e2b\u0e25\u0e31\u0e07 1 \u0e23\u0e38\u0e48\u0e19", dp:2, get:function(){ return FIB.answer("rooster", "mix"); }},
+ {k:"b3p1", en:P_ + " after the gate opened (1 generation)", th:"\u0e2b\u0e25\u0e31\u0e07\u0e40\u0e1b\u0e34\u0e14\u0e1b\u0e23\u0e30\u0e15\u0e39 (1 \u0e23\u0e38\u0e48\u0e19)", get:function(){ return ob("rooster", "run-5", "p0"); }},
+ {k:"b3p41", en:P_ + " after 41 generations", th:"\u0e2b\u0e25\u0e31\u0e07 41 \u0e23\u0e38\u0e48\u0e19", get:function(){ return ob("rooster", "run-5", "p1"); }}
+];
+function rep(id, key, f){ var o = FIB.obs(id, key); return o && o.kind === "rep" ? (f === "end" ? o.fixed + o.lost : o[f]) : NaN; }
+var C1R = [
+ {k:"c1p", en:P_ + " in the 8 survivors", th:"\u0e43\u0e19\u0e44\u0e01\u0e48 8 \u0e15\u0e31\u0e27\u0e17\u0e35\u0e48\u0e23\u0e2d\u0e14", dp:2, get:function(){ return FIB.answer("flood", "pafter"); }},
+ {k:"c1sfix", en:"Ten flocks of 8: fixed for <i>Bl</i> (p = 1) by generation 30", th:"\u0e1d\u0e39\u0e07 8 \u0e15\u0e31\u0e27\u0e2a\u0e34\u0e1a\u0e1d\u0e39\u0e07 \u0e15\u0e23\u0e36\u0e07 Bl (p = 1) \u0e20\u0e32\u0e22\u0e43\u0e19\u0e23\u0e38\u0e48\u0e19\u0e17\u0e35\u0e48 30", dp:0, get:function(){ return rep("flood", "replicates-4", "fixed"); }},
+ {k:"c1slost", en:"Ten flocks of 8: lost <i>Bl</i> (p = 0) by generation 30", th:"\u0e1d\u0e39\u0e07 8 \u0e15\u0e31\u0e27\u0e2a\u0e34\u0e1a\u0e1d\u0e39\u0e07 \u0e2a\u0e39\u0e0d\u0e40\u0e2a\u0e35\u0e22 Bl (p = 0) \u0e20\u0e32\u0e22\u0e43\u0e19\u0e23\u0e38\u0e48\u0e19\u0e17\u0e35\u0e48 30", dp:0, get:function(){ return rep("flood", "replicates-4", "lost"); }},
+ {k:"c1bfix", en:"Ten flocks of 200: fixed for <i>Bl</i> by generation 30", th:"\u0e1d\u0e39\u0e07 200 \u0e15\u0e31\u0e27\u0e2a\u0e34\u0e1a\u0e1d\u0e39\u0e07 \u0e15\u0e23\u0e36\u0e07 Bl \u0e20\u0e32\u0e22\u0e43\u0e19\u0e23\u0e38\u0e48\u0e19\u0e17\u0e35\u0e48 30", dp:0, get:function(){ return rep("flood", "replicates-6", "fixed"); }},
+ {k:"c1blost", en:"Ten flocks of 200: lost <i>Bl</i> by generation 30", th:"\u0e1d\u0e39\u0e07 200 \u0e15\u0e31\u0e27\u0e2a\u0e34\u0e1a\u0e1d\u0e39\u0e07 \u0e2a\u0e39\u0e0d\u0e40\u0e2a\u0e35\u0e22 Bl \u0e20\u0e32\u0e22\u0e43\u0e19\u0e23\u0e38\u0e48\u0e19\u0e17\u0e35\u0e48 30", dp:0, get:function(){ return rep("flood", "replicates-6", "lost"); }}
+];
+var C2R = [
+ {k:"c2ne", en:"N<sub>e</sub> with 2 roosters and 98 hens", th:"N<sub>e</sub> \u0e40\u0e21\u0e37\u0e48\u0e2d\u0e21\u0e35\u0e1e\u0e48\u0e2d\u0e44\u0e01\u0e48 2 \u0e15\u0e31\u0e27 \u0e41\u0e21\u0e48\u0e44\u0e01\u0e48 98 \u0e15\u0e31\u0e27", dp:2, get:function(){ return FIB.answer("few", "ne"); }},
+ {k:"c2df", en:"Rise in inbreeding per generation, \u0394F (%)", th:"\u0e2d\u0e31\u0e15\u0e23\u0e32\u0e40\u0e25\u0e37\u0e2d\u0e14\u0e0a\u0e34\u0e14\u0e17\u0e35\u0e48\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e15\u0e48\u0e2d\u0e23\u0e38\u0e48\u0e19 \u0394F (%)", dp:1, get:function(){ return FIB.answerPct("few", "df"); }},
+ {k:"c2a", en:"2 roosters + 98 hens: flocks fixed or lost by generation 30 (of 10)", th:"\u0e1e\u0e48\u0e2d 2 + \u0e41\u0e21\u0e48 98: \u0e1d\u0e39\u0e07\u0e17\u0e35\u0e48\u0e15\u0e23\u0e36\u0e07\u0e2b\u0e23\u0e37\u0e2d\u0e2a\u0e39\u0e0d\u0e40\u0e2a\u0e35\u0e22\u0e20\u0e32\u0e22\u0e43\u0e19\u0e23\u0e38\u0e48\u0e19\u0e17\u0e35\u0e48 30 (\u0e08\u0e32\u0e01 10)", dp:0, get:function(){ return rep("few", "replicates-4", "end"); }},
+ {k:"c2b", en:"50 roosters + 50 hens: flocks fixed or lost by generation 30 (of 10)", th:"\u0e1e\u0e48\u0e2d 50 + \u0e41\u0e21\u0e48 50: \u0e1d\u0e39\u0e07\u0e17\u0e35\u0e48\u0e15\u0e23\u0e36\u0e07\u0e2b\u0e23\u0e37\u0e2d\u0e2a\u0e39\u0e0d\u0e40\u0e2a\u0e35\u0e22\u0e20\u0e32\u0e22\u0e43\u0e19\u0e23\u0e38\u0e48\u0e19\u0e17\u0e35\u0e48 30 (\u0e08\u0e32\u0e01 10)", dp:0, get:function(){ return rep("few", "replicates-5", "end"); }},
+ {k:"c2min", en:"Fewest roosters in 100 birds for N<sub>e</sub> of 50 or more", th:"\u0e08\u0e33\u0e19\u0e27\u0e19\u0e1e\u0e48\u0e2d\u0e44\u0e01\u0e48\u0e19\u0e49\u0e2d\u0e22\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14\u0e43\u0e19\u0e44\u0e01\u0e48 100 \u0e15\u0e31\u0e27\u0e17\u0e35\u0e48\u0e22\u0e31\u0e07\u0e44\u0e14\u0e49 N<sub>e</sub> \u0e15\u0e31\u0e49\u0e07\u0e41\u0e15\u0e48 50", dp:0, get:function(){ var s = FIB.step("few", "fewest"); return s && s.done && s.ok && s.val && gv(Number(s.val.roosters)) ? Number(s.val.roosters) : NaN; }}
+];
+resTable("B", "B1-t", B1R); resTable("B", "B2-t", B2R); resTable("B", "B3-t", B3R);
+resTable("C", "C1-t", C1R); resTable("C", "C2-t", C2R);
+function infoNow(){ return state.info; }
+function syncGame(){
+  fillTable("B", B1R); fillTable("B", B2R); fillTable("B", B3R); fillTable("C", C1R); fillTable("C", C2R);
+  FIB.cards(infoNow);
+  document.querySelectorAll("[data-fib-who]").forEach(function(el){ FIB.who(el, infoNow); });
+}
+FIB.onChange(syncGame);
+syncGame();
+
+/* ---------- PART B ---------- */
+var BQ = [
+ {n:1, k:"b1", t:"mc", q:"In Half and half, what did one generation of random mating change?", o:["p changed a lot, and the genotype shares stayed the same","p stayed about the same, and the genotype shares moved to p\u00b2, 2pq and q\u00b2","Neither p nor the genotype shares changed"], a:1, why:"Random mating restores Hardy\u2013Weinberg proportions in one generation, but it does not change the allele frequency."},
+ {n:2, k:"b2", t:"mc", q:"In The hawk, pale chicks were caught more often. Which way did p (the frequency of Bl) move?", o:["Down, generation after generation","Up, generation after generation","Randomly, as in Half and half"], a:0, why:"The hawk removes more Bl alleles than bl+ alleles each generation, so p falls in the same direction every time. That is selection."},
+ {n:3, k:"b3", t:"mc", q:"In The neighbor's roosters, your flock started at p = 0.10 and the neighbor's flock was at 0.90. Which way did your p move?", o:["Up, toward 0.90","Down, toward 0","It did not change"], a:0, why:"Migration pulls the allele frequency toward the migrants' frequency."},
+ {n:4, k:"b4", t:"mc", q:"Which Hardy\u2013Weinberg condition did The hawk break, and which did The neighbor's roosters break?", o:["Random mating; no mutation","No selection; no migration","Large population; no selection"], a:1},
+ {n:5, k:"b5", t:"num", q:"A flock has p = 0.1 for Bl. In Hardy\u2013Weinberg proportions, what share of the birds should be blue (Blbl+) (3 significant figures)?", a:0.18, tol:0.0005, why:"2pq = 2 \u00d7 0.1 \u00d7 0.9 = 0.180. Black / blue / splash = 0.81 / 0.18 / 0.01.", hint:"q = 1 \u2212 p = 0.9. Blue birds are heterozygotes, so their share is 2pq."},
+ {n:6, k:"b6", t:"num", q:"Use your B2 table. By how much did p change in The hawk, from the start to generation 11 (p after 11 generations minus p at the start, 3 decimals)? Use a minus sign if p fell.", a:function(){ return dv("B", "b2p11") - dv("B", "b2p0"); }, tol:0.0015, why:"Change = p after 11 generations \u2212 p at the start, from your own flock.", hint:"Play The hawk to the end first, so both boxes in the B2 table are filled. Then subtract the start from generation 11."},
+ {n:7, k:"b7", t:"mc", curious:1, q:"In A new feather, how many new Bl copies appear per generation at the real mutation rate (2Nuq with N = 500, u = 0.00001 and q = 1)?", o:["About 0.01, so about one new copy every hundred generations","About 10","About 1,000"], a:0, why:"2 \u00d7 500 \u00d7 0.00001 \u00d7 1 = 0.01. Mutation is a very slow force on its own."}
+];
+buildQs("B", "B-qs", BQ);
+function filledB(){ var n = 0; B1R.concat(B2R, B3R).forEach(function(r){ if (isFinite(dv("B", r.k))) n++; }); return n; }
+function nB(){ return B1R.length + B2R.length + B3R.length; }
+function checkB(show){ return checkList("B", BQ, show); }
+$("B-check").addEventListener("click", function(){ var n = checkB(true); $("B-score").textContent = "Score: " + n + " / " + graded(BQ) + " \u00b7 results recorded: " + filledB() + " / " + nB(); state.checked.B = true; save(); refreshNav(); });
+
+/* ---------- PART C ---------- */
+var CQ = [
+ {n:1, k:"c1", t:"mc", q:"Which flocks lost or fixed Bl sooner: the flocks of 8 birds or the flocks of 200?", o:["The flocks of 8","The flocks of 200","Both the same"], a:0, why:"Drift is stronger in small populations."},
+ {n:2, k:"c2", t:"mc", q:"Starting at p = 0.5, about what share of small flocks should end fixed for Bl (all splash)?", o:["None","About half","All of them"], a:1, why:"The chance that an allele drifts to fixation equals its starting frequency."},
+ {n:3, k:"c3", t:"mc", q:"If the small flocks had started at p = 0.25, about how many of the 10 should fix Bl?", o:["About 2 or 3","About 5","About 7 or 8"], a:0, why:"0.25 \u00d7 10 \u2248 2.5."},
+ {n:4, k:"c4", t:"num", q:"Theory (Wright\u2013Fisher) puts the average time to fixation from p = 0.5 at about 2.8 \u00d7 N generations. What does it predict for a flock of N = 8 birds (3 significant figures)?", a:22.4, tol:0.05, why:"2.8 \u00d7 8 = 22.4 generations. Compare this with the faint lines of your 8-bird flocks."},
+ {n:5, k:"c5", t:"mc", q:"Going from 8 to 200 birds should make fixation take about\u2026", o:["the same time","25 times longer","625 times longer"], a:1, why:"Time to fixation grows in proportion to N, and 200 \u00f7 8 = 25."},
+ {n:6, k:"c6", t:"mc", q:"Compare the two drift rows of your C2 table. What did keeping only 2 roosters do?", o:["More flocks lost or fixed Bl: 100 birds drifted like a flock of about 8","Nothing: 100 birds are 100 birds, whatever the sex ratio","Fewer flocks lost or fixed Bl"], a:0, why:"Every chick has one of only two fathers, so Ne is about 7.8, not 100. Drift follows Ne."},
+ {n:7, k:"c7", t:"num", curious:1, q:"Link to farms: a village flock has Ne = 10. By how much (%) does inbreeding rise per generation (3 significant figures)?", a:5, tol:0.005, why:"1 \u00f7 (2 \u00d7 10) = 0.05, so 5.00%.", hint:"Divide 1 by 2 \u00d7 Ne, then write it as a percentage."}
+];
+buildQs("C", "C-qs", CQ);
+function filledC(){ var n = 0; C1R.concat(C2R).forEach(function(r){ if (isFinite(dv("C", r.k))) n++; }); return n; }
+function checkC(show){ return checkList("C", CQ, show); }
+$("C-check").addEventListener("click", function(){ var n = checkC(true); $("C-score").textContent = "Score: " + n + " / " + graded(CQ) + " \u00b7 results recorded: " + filledC() + " / " + (C1R.length + C2R.length); state.checked.C = true; save(); refreshNav(); });
+
+/* ---------- PART D ---------- */
+var DMIS = ["count","blue","feathersame","detective"];
+var DQ = [
+ {n:1, k:"d1", t:"mc", opt:1, q:"The flood left 8 birds picked by luck. Compared with the flock before the flood, their p\u2026", o:["stayed almost exactly the same","shifted by chance, and an allele could even be lost","always moved toward splash"], a:1, why:"A small random sample rarely carries the same allele frequency as the whole flock. This is a bottleneck."},
+ {n:2, k:"d2", t:"mc", opt:1, q:"Which farm situation is most like the 8 flood survivors?", o:["A large commercial broiler line","A new flock started with a few birds of a rare native breed","A farm that buys new roosters from many farms every year"], a:1, why:"A few founders carry only a sample of the breed's alleles. A popular AI sire acts the same way."},
+ {n:3, k:"d3", t:"mc", opt:1, q:"A rare allele (p about 0.04) is the one most likely to be lost after a bottleneck. Why?", o:["A rare allele sits in few birds, so a small sample can easily miss it","It is recessive","Selection removes it"], a:0, why:"Small samples (small flocks, bottlenecks, few founders) miss rare alleles. A lost allele does not come back."},
+ {n:4, k:"d4", t:"mc", opt:1, q:"In Birds of a feather, how does inbreeding differ from choosing a mate of the same colour?", o:["Inbreeding raises homozygosity at every gene; same-colour mating mainly at the colour gene","They are the same thing","Same-colour mating changes p; inbreeding does not"], a:0, why:"Inbreeding pairs relatives, who share genes across the whole genome. Same-colour mating sorts birds by one gene. Neither changes p by itself."},
+ {n:5, k:"d5", t:"mc", opt:1, q:"In Only blue, please, what do blue \u00d7 blue matings give, generation after generation?", o:["All blue chicks after a few generations","About 1/4 black, 1/2 blue and 1/4 splash every generation","All splash chicks"], a:1, why:"Blue birds are heterozygotes, so blue \u00d7 blue keeps giving 1 : 2 : 1."}
+];
+buildQs("D", "D-qs", DQ);
+function checkD(show){ var n = 0; DQ.forEach(function(q){ if (isOk("D", q)) n++; }); checkList("D", DQ, show); return n; }
+$("D-check").addEventListener("click", function(){ var n = checkD(true); $("D-score").textContent = "Optional: " + n + " / " + DQ.length; state.checked.D = true; save(); refreshNav(); });
+
+/* ---------- PART E ---------- */
+var EQ = [
+ {k:"e1", q:"Using your Part C results (The flood and Too few roosters) and the idea of Ne, advise a farmer who keeps a native chicken flock of 40 hens and 2 roosters."},
+ {k:"e2", q:"Using your Part B missions (Half and half and The hawk), explain why selection changes allele frequencies more predictably than drift."}
+];
+(function(){
+  var host = $("E-qs");
+  EQ.forEach(function(q, i){ var d = document.createElement("div"); d.className = "q";
+    d.innerHTML = "<label class='field' for='E-" + q.k + "'>" + (i+1) + ". " + q.q + "</label><textarea id='E-" + q.k + "'></textarea>"; host.appendChild(d);
+    var t = d.querySelector("textarea"); t.value = state.E[q.k] || ""; t.addEventListener("input", function(){ state.E[q.k] = t.value; state.checked.E = true; save(); }); });
+})();
+
+/* ---------- SUMMARY ---------- */
+function gameLine(id){ var st = FIB.status(id), p = FIB.points(id), m = FIB.maxPts(id);
+  return st === "done" ? "Done, " + p + " / " + m + " game points" : st === "go" ? "In progress, " + p + " / " + m + " game points so far" : "Not started"; }
+function d(part, k){ var v = state[part].d[k]; return v === undefined || v === "" ? "\u2013" : esc(v); }
+function renderSummary(){
+  var i = state.info;
+  syncGame();
+  var rows = [["Name", esc(i.name || "(not entered)")], ["Student ID", esc(i.id || "(not entered)")], ["Lab group", esc(i.group || "(not entered)")],
+    ["Part A \u00b7 herd calculations", checkA(false) + " / " + graded(AQ)],
+    ["Part B \u00b7 questions", checkB(false) + " / " + graded(BQ) + " \u00b7 results recorded " + filledB() + " / " + nB()],
+    ["B1 Half and half (game)", gameLine("balance")],
+    ["B1 results", "\u03c7\u00b2 before " + d("B","b1chi0") + ", after 1 generation " + d("B","b1chi1") + "; p " + d("B","b1p0") + " \u2192 " + d("B","b1p1") + " \u2192 " + d("B","b1p6") + " (6 generations)"],
+    ["B2 The hawk (game)", gameLine("hawk")],
+    ["B2 results", "p at start " + d("B","b2p0") + ", formula p\u2032 " + d("B","b2pred") + ", after 1 generation " + d("B","b2p1") + ", after 11 generations " + d("B","b2p11")],
+    ["B3 The neighbor's roosters (game)", gameLine("rooster")],
+    ["B3 results", "formula p\u2032 " + d("B","b3pred") + ", after 1 generation " + d("B","b3p1") + ", after 41 generations " + d("B","b3p41")],
+    ["Part C \u00b7 questions", checkC(false) + " / " + graded(CQ) + " \u00b7 results recorded " + filledC() + " / " + (C1R.length + C2R.length)],
+    ["C1 The flood (game)", gameLine("flood")],
+    ["C1 results", "8 survivors p = " + d("C","c1p") + "; flocks of 8: fixed " + d("C","c1sfix") + ", lost " + d("C","c1slost") + "; flocks of 200: fixed " + d("C","c1bfix") + ", lost " + d("C","c1blost")],
+    ["C2 Too few roosters (game)", gameLine("few")],
+    ["C2 results", "Ne " + d("C","c2ne") + ", \u0394F " + d("C","c2df") + "%; fixed or lost by generation 30: 2 roosters " + d("C","c2a") + " of 10, 50 roosters " + d("C","c2b") + " of 10; fewest roosters for Ne \u2265 50: " + d("C","c2min")],
+    ["For the curious, not graded (A8, A9, B4 A new feather, B7, C7)", (AQ.filter(function(q){ return q.curious && isOk("A", q); }).length + BQ.filter(function(q){ return q.curious && isOk("B", q); }).length + CQ.filter(function(q){ return q.curious && isOk("C", q); }).length) + " / " + (AQ.concat(BQ, CQ).filter(function(q){ return q.curious; }).length) + " correct, not in the score \u00b7 A new feather: " + gameLine("feather")],
+    ["Part D \u00b7 more missions (optional, not graded)", checkD(false) + " / " + DQ.length + " (optional, not graded) \u00b7 " + DMIS.map(function(id){ return FIB.title(id) + ": " + gameLine(id); }).join("; ")]];
+  var h = "<table class='tbl'>" + rows.map(function(r){ return "<tr><th style='width:36%'>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("") + "</table><h3>Part E \u00b7 written answers</h3>";
+  EQ.forEach(function(q, n){ h += "<p><b>" + (n+1) + ".</b> " + esc(q.q) + "<br>" + esc(state.E[q.k] || "(no answer)").replace(/\n/g, "<br>") + "</p>"; });
+  h += "<p class='note'>Created " + new Date().toLocaleString() + "</p>";
+  $("R-body").innerHTML = h;
+  var txt = rows.map(function(r){ return r[0] + ": " + r[1].replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,"\""); }).join("\n");
+  EQ.forEach(function(q, n){ txt += "\n\nE" + (n+1) + ". " + q.q + "\n" + (state.E[q.k] || "(no answer)"); });
+  $("R-text").value = txt;
+}
+$("R-copy").addEventListener("click", function(){ var t = $("R-text"), done = function(){ $("R-copy").textContent = "Copied"; setTimeout(function(){ $("R-copy").textContent = "Copy summary as text"; }, 1800); };
+  try{ if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t.value).then(done, function(){ t.hidden = false; t.select(); }); } else { t.hidden = false; t.select(); } }catch(e){ t.hidden = false; t.select(); } });
+confirmTap($("R-reset"), "Tap again to erase everything", function(){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); });
+
+go(order.indexOf(state.step) >= 0 ? state.step : "start");
+window.__HQ=function(){var o=[];[function(){return order},function(){return AQ},function(){return BQ},function(){return CQ},function(){return DQ},function(){return EQ}].forEach(function(f){try{o.push(f())}catch(e){}});return o;};
+})();
+</script>
+
+<script>
+(function(){
+function rnd(){return Math.random();}
+function binom(n,p){var k=0;for(var i=0;i<n;i++)if(rnd()<p)k++;return k;}
+function f3(x){return x.toFixed(3);}
+function fld(id,en,th,val,step,min,max){return '<label>'+en+'<span class="thi"> \u00b7 '+th+'</span><br><input type="number" id="'+id+'" value="'+val+'" step="'+step+'" min="'+min+'" max="'+max+'"></label>';}
+function num(root,id){return Number(root.querySelector('#'+id).value);}
+var COL=["#1E4D43","#C99A2E","#3A6EA5","#C0392B","#7B5EA7"];
+function build(host){var mode=host.getAttribute("data-mode"),u=Math.random().toString(36).slice(2,6);
+  if(mode==="fish"){
+    host.innerHTML='<p style="margin:4px 0">A flock with one gene: black (bl+bl+), blue (Blbl+) and splash (BlBl). p is the frequency of Bl. Flock size 0 means no drift (an endless flock).<span class="thi"> \u00b7 ฝูงไก่ที่มียีนหนึ่งคู่ ดำ (bl+bl+) เทาฟ้า (Blbl+) และสแปลช (BlBl) p คือความถี่ของ Bl ขนาดฝูง 0 หมายถึงไม่มีการเปลี่ยนแปลงแบบสุ่ม (ฝูงไม่จำกัด)</span></p><div class="bkg">'
+     +fld('N'+u,'Flock size (birds)','ขนาดฝูง (ตัว)',400,1,0,100000)+fld('p'+u,'Start p (Bl)','p เริ่มต้น (Bl)',0.5,0.05,0,1)
+     +fld('wa'+u,'Fitness of black','ความเหมาะสมของไก่ดำ',1,0.05,0,1)+fld('wb'+u,'Fitness of blue','ความเหมาะสมของไก่เทาฟ้า',1,0.05,0,1)+fld('wc'+u,'Fitness of splash','ความเหมาะสมของไก่สแปลช',1,0.05,0,1)
+     +fld('m'+u,'Migration rate per generation','อัตราการย้ายถิ่นต่อรุ่น',0,0.01,0,1)+fld('q'+u,'Migrant p','p ของผู้ย้ายเข้า',0.9,0.05,0,1)
+     +fld('u'+u,'Mutation bl+ \u2192 Bl per generation','อัตรากลายพันธุ์ bl+ เป็น Bl ต่อรุ่น',0,0.001,0,1)+fld('g'+u,'Generations','จำนวนรุ่น',10,1,1,1000)+fld('r'+u,'Runs (1 to 5)','จำนวนครั้ง (1 ถึง 5)',1,1,1,5)
+     +'</div><button type="button" class="btn" id="b'+u+'">Run<span class="thi"> \u00b7 รัน</span></button><div class="bkout" id="o'+u+'"></div>';
+    host.querySelector('#b'+u).addEventListener('click',function(){var N=num(host,'N'+u),p0=num(host,'p'+u),wa=num(host,'wa'+u),wb=num(host,'wb'+u),wc=num(host,'wc'+u),mig=num(host,'m'+u),pm=num(host,'q'+u),mu=num(host,'u'+u),G=Math.max(1,Math.round(num(host,'g'+u))),R=Math.max(1,Math.min(5,num(host,'r'+u)));
+      var W=600,H=250,ox=44,oy=10,pw=W-ox-14,ph=H-oy-34,svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Allele frequency over generations">',rows='';
+      [0,0.5,1].forEach(function(v){var y=oy+ph*(1-v);svg+='<line x1="'+ox+'" y1="'+y+'" x2="'+(W-14)+'" y2="'+y+'" stroke="#D9D2BF"/><text x="'+(ox-6)+'" y="'+(y+4)+'" font-size="12" text-anchor="end" fill="#5E6E68">'+v+'</text>';});
+      svg+='<text x="'+(ox+pw/2)+'" y="'+(H-6)+'" font-size="12" text-anchor="middle" fill="#5E6E68">generation</text>';
+      for(var r=0;r<R;r++){var p=p0,p1=NaN,pts=[ox+','+(oy+ph*(1-p))];for(var g=1;g<=G;g++){var q=1-p,wbar=q*q*wa+2*p*q*wb+p*p*wc,pn=wbar>0?(p*p*wc+p*q*wb)/wbar:p;pn=pn+mu*(1-pn);pn=(1-mig)*pn+mig*pm;p=N>0?binom(2*N,pn)/(2*N):pn;if(g===1)p1=p;pts.push((ox+pw*g/G).toFixed(1)+','+(oy+ph*(1-p)).toFixed(1));}
+        svg+='<polyline fill="none" stroke="'+COL[r]+'" stroke-width="2.5" points="'+pts.join(' ')+'"/>';rows+='<tr><td style="color:'+COL[r]+';font-weight:700">Run '+(r+1)+'</td><td>'+f3(p0)+'</td><td>'+f3(p1)+'</td><td>'+f3(p)+'</td></tr>';}
+      host.querySelector('#o'+u).innerHTML=svg+'</svg><table><tr><th>Run</th><th>Start</th><th>After 1 gen.</th><th>After '+G+' gen.</th></tr>'+rows+'</table>';});
+  } else if(mode==="drift"){
+    host.innerHTML='<p style="margin:4px 0">Ten flocks, all starting at the same p, breed for the number of generations you set. Each flock has 2N allele copies.<span class="thi"> \u00b7 ฝูงสิบฝูงเริ่มที่ p เดียวกัน ผสมพันธุ์ตามจำนวนรุ่นที่ตั้ง แต่ละฝูงมีแอลลีล 2N ชุด</span></p><div class="bkg">'
+     +fld('N'+u,'Flock size N (birds)','ขนาดฝูง N (ตัว)',8,1,2,1000)+fld('p'+u,'Start p (Bl)','p เริ่มต้น (Bl)',0.5,0.05,0.01,0.99)+fld('g'+u,'Generations','จำนวนรุ่น',30,1,1,2000)+'</div><button type="button" class="btn" id="b'+u+'">Run ten flocks<span class="thi"> \u00b7 รันสิบฝูง</span></button><div class="bkout" id="o'+u+'"></div>';
+    host.querySelector('#b'+u).addEventListener('click',function(){var N=Math.max(1,Math.round(num(host,'N'+u))),p0=num(host,'p'+u),G=Math.max(1,Math.round(num(host,'g'+u))),fix=0,lost=0,mixed=0;
+      for(var v=0;v<10;v++){var p=p0,g=0;while(p>0&&p<1&&g<G){p=binom(2*N,p)/(2*N);g++;}if(p>=1)fix++;else if(p<=0)lost++;else mixed++;}
+      host.querySelector('#o'+u).innerHTML='<table><tr><th>Fixed for Bl (p = 1)</th><th>Lost Bl (p = 0)</th><th>Still mixed</th></tr><tr><td>'+fix+'</td><td>'+lost+'</td><td>'+mixed+'</td></tr></table><p class="note">Run it again: the numbers change every time, and that is the point.<span class="thi"> \u00b7 รันอีกครั้ง ตัวเลขจะเปลี่ยนทุกครั้ง และนั่นคือประเด็น</span></p>';});
+
+  } else {
+    host.innerHTML='<p style="margin:4px 0">Three alleles on the mainland. Sample founders for Island 1 and, separately, for Island 2, both from the mainland. Bottleneck: only the survivors reproduce.<span class="thi"> \u00b7 สามอัลลีลบนแผ่นดินใหญ่ สุ่มผู้ก่อตั้งจากแผ่นดินใหญ่ไปเกาะ 1 และเกาะ 2 คอขวด: มีเพียงผู้รอดชีวิตที่สืบพันธุ์</span></p><div class="bkg">'
+     +fld('y'+u,'Mainland Yellow','แผ่นดินใหญ่ สีเหลือง',0.04,0.01,0,1)+fld('b'+u,'Mainland Blue','แผ่นดินใหญ่ สีฟ้า',0.49,0.05,0,1)+fld('n'+u,'Bottleneck-size (survivors)','ผู้รอดชีวิตจากคอขวด',5,1,1,500)+fld('f1'+u,'Founding-N-1 (Island 1)','ผู้ก่อตั้งเกาะ 1',5,1,1,500)+fld('f2'+u,'Founding-N-2 (Island 2)','ผู้ก่อตั้งเกาะ 2',5,1,1,500)
+     +'</div><p class="note" style="margin:0">Red = 1 \u2212 Yellow \u2212 Blue. (Mainland-K 30 is not simulated here: use the website.)<span class="thi"> \u00b7 สีแดง = 1 \u2212 เหลือง \u2212 น้ำเงิน</span></p><button type="button" class="btn" id="x'+u+'">Run<span class="thi"> \u00b7 รัน</span></button><div class="bkout" id="o'+u+'"></div>';
+    function draw(fr,k){var c=[0,0,0];for(var i=0;i<2*k;i++){var r=rnd();c[r<fr[0]?0:(r<fr[0]+fr[1]?1:2)]++;}return c.map(function(x){return x/(2*k);});}
+    host.querySelector('#x'+u).addEventListener('click',function(){var y=num(host,'y'+u),b=num(host,'b'+u);if(y+b>1){host.querySelector('#o'+u).textContent='Yellow + Blue must be 1 or less.';return;}
+      var mainl=[y,b,1-y-b],bott=draw(mainl,num(host,'n'+u)),i1=draw(mainl,num(host,'f1'+u)),i2=draw(mainl,num(host,'f2'+u));
+      function row(nm,a){return '<tr><td>'+nm+'</td><td>'+f3(a[0])+'</td><td>'+f3(a[1])+'</td><td>'+f3(a[2])+'</td><td>'+f3(a[0]+a[1]+a[2])+'</td></tr>';}
+      host.querySelector('#o'+u).innerHTML='<table><tr><th>Population</th><th>Yellow</th><th>Blue</th><th>Red</th><th>Sum</th></tr>'+row('Mainland',mainl)+row('Mainland after bottleneck',bott)+row('Island 1',i1)+row('Island 2',i2)+'</table>';});
+  }}
+document.querySelectorAll('.bkhost').forEach(build);
+})();
+</script>
+<!--BIL-JS--><script>window.__TH = {"Check": "ตรวจคำตอบ", "Choose": "เลือก", "Choose…": "เลือก…", "Copy summary as text": "คัดลอกสรุปเป็นข้อความ", "Count": "นับ", "Critical value at the 5% level": "ค่าวิกฤตที่ระดับ 5%", "Decision": "ผลการตัดสิน", "Degrees of freedom (df)": "องศาอิสระ (df)", "Expected (E)": "ค่าคาดหวัง (E)", "Full name": "ชื่อ-นามสกุล", "Lab group": "กลุ่มปฏิบัติการ", "Observed (O)": "ค่าที่สังเกตได้ (O)", "One": "หนึ่ง", "Part": "ส่วน", "Reset": "เริ่มใหม่", "Run": "รัน", "See my summary": "ดูสรุปของฉัน", "Start": "เริ่ม", "Start over on this device": "เริ่มใหม่ทั้งหมดบนเครื่องนี้", "Steps": "ขั้นตอน", "Student ID": "รหัสนักศึกษา", "Take a screenshot of this page, or copy the summary text, and submit it the way your instructor tells you.": "ถ่ายภาพหน้าจอหน้านี้ หรือคัดลอกข้อความสรุป แล้วส่งตามที่อาจารย์กำหนด", "Time": "เวลา", "Total": "รวม", "What you do": "สิ่งที่ทำ", "Write 2–4 sentences for each, in English or Thai, using your own results.": "เขียนข้อละ 2-4 ประโยค เป็นภาษาอังกฤษหรือไทย โดยใช้ผลของตัวเอง", "Write 2–4 sentences for each, in English or Thai.": "เขียนข้อละ 2-4 ประโยค เป็นภาษาอังกฤษหรือไทย", "χ² (total)": "χ² (รวม)", "Check my chi-square": "ตรวจค่าไคสแควร์ของฉัน", "Check my square": "ตรวจตารางของฉัน", "About 5": "ประมาณ 5", "Name": "ชื่อ", "Lab group number": "หมายเลขกลุ่ม", "Copy record as text": "คัดลอกบันทึกเป็นข้อความ", "Copy result as text": "คัดลอกผลเป็นข้อความ", "Before you begin": "ก่อนเริ่ม", "Yes": "ใช่", "No": "ไม่ใช่", "Clear": "ล้าง", "Back": "ย้อนกลับ", "Next": "ถัดไป", "New set": "ชุดใหม่", "See results": "ดูผล", "Full name(s) of your group": "ชื่อ-นามสกุลสมาชิกกลุ่ม", "Student ID(s)": "รหัสนักศึกษา", "Bench / group number": "โต๊ะ / หมายเลขกลุ่ม", "Round (time slot)": "รอบ (ช่วงเวลา)", "Name (optional)": "ชื่อ (ไม่บังคับ)", "Student ID (optional)": "รหัสนักศึกษา (ไม่บังคับ)", "Group (optional)": "กลุ่ม (ไม่บังคับ)", "Erase all on this device": "ลบทั้งหมดบนเครื่องนี้", "Drag the cards, or use ▲ ▼, so that step 1 is at the top.": "ลากการ์ด หรือกด ▲ ▼ ให้ขั้นที่ 1 อยู่บนสุด", "Drag the cards, or use ▲ ▼, so that the first event is at the top.": "ลากการ์ด หรือกด ▲ ▼ ให้เหตุการณ์แรกอยู่บนสุด", "Each parent's gametes carry one allele of each gene; list every kind once. Each box = the gamete on its row + the gamete above its column.": "เซลล์สืบพันธุ์ของพ่อแม่แต่ละตัวมีอัลลีลของแต่ละยีนหนึ่งตัว เขียนแต่ละแบบครั้งเดียว แต่ละช่อง = เซลล์สืบพันธุ์ของแถว + เซลล์สืบพันธุ์ของคอลัมน์", "Red boxes need another look. Tip: a cross with single-comb Hen D (rrpp) shows exactly which alleles the rooster carries.": "ช่องสีแดงต้องดูใหม่ เคล็ดลับ: ผสมกับไก่ตัวเมีย D หงอนจักร (rrpp) จะเห็นชัดว่าไก่ตัวผู้มีอัลลีลใด", "Your sequence should be 8–30 letters, using only A, C, G and T. Tick the box once your model is folded and shown.": "ลำดับควรยาว 8-30 ตัวอักษร ใช้เฉพาะ A, C, G และ T ทำเครื่องหมายในช่องเมื่อพับแบบจำลองและให้อาจารย์ดูแล้ว", "Finish Part A1 first.": "ทำส่วน A1 ให้เสร็จก่อน", "Lab Worksheet 12 · Populations in a computer": "ใบงานปฏิบัติการที่ 12 · ประชากรในคอมพิวเตอร์", "Calculate frequencies for real-looking herds, then run two population-genetics models from Virtual Biology Lab (East Tennessee State University) and record what happens. A third model (Part D) is optional and not graded. Answers save in this browser, so use the same device for the whole session.": "คำนวณความถี่ของฝูงที่ใกล้เคียงของจริง แล้วรันแบบจำลองพันธุศาสตร์ประชากร 2 ตัวจาก Virtual Biology Lab (East Tennessee State University) และบันทึกผล แบบจำลองตัวที่สาม (ส่วน D) ไม่บังคับและไม่คิดคะแนน คำตอบบันทึกในเบราว์เซอร์นี้ จึงควรใช้อุปกรณ์เดิมตลอดคาบ", "The three models (open each in a new tab)": "แบบจำลองสามตัว (เปิดแต่ละตัวในแท็บใหม่)", "1. PopGen Fish Pond: Hardy–Weinberg conditions, one at a time": "1. PopGen Fish Pond: เงื่อนไขฮาร์ดี-ไวน์เบิร์กทีละข้อ", "2. Random Genetic Drift (directions): Buri's fly vials": "2. Random Genetic Drift (คำแนะนำ): ขวดแมลงหวี่ของ Buri", "3. Random Genetic Effects (directions): bottlenecks and founders": "3. Random Genetic Effects (คำแนะนำ): คอขวดและผู้ก่อตั้ง", "Use a laptop in landscape: the models need a large screen. Keep this worksheet in its own tab.": "ใช้โน้ตบุ๊กแนวนอน แบบจำลองต้องการหน้าจอใหญ่ เปิดใบงานนี้ไว้ในแท็บของตัวเอง", "1. Shorthorn herd: 196 red (RR), 168 roan (RW), 36 white (WW). Frequency of R (2 decimals)?": "1. ฝูงโคชอร์ตฮอร์น: แดง (RR) 196 ตัว โรน (RW) 168 ตัว ขาว (WW) 36 ตัว ความถี่ของ R (ทศนิยม 2 ตำแหน่ง)", "2. How many roan animals would Hardy–Weinberg predict in that herd of 400?": "2. ฮาร์ดี-ไวน์เบิร์กทำนายว่าฝูง 400 ตัวนี้มีโคสีโรนกี่ตัว", "3. A second herd of 400: 220 RR, 120 RW, 60 WW. Frequency of R?": "3. ฝูงที่สอง 400 ตัว: RR 220, RW 120, WW 60 ความถี่ของ R", "4. χ² for the second herd against Hardy–Weinberg expectations (2 decimals)": "4. χ² ของฝูงที่สองเทียบกับค่าคาดหวังฮาร์ดี-ไวน์เบิร์ก (ทศนิยม 2 ตำแหน่ง)", "5. With df = 1 (critical value 3.84), what do you conclude about the second herd?": "5. ที่ df = 1 (ค่าวิกฤต 3.84) สรุปอะไรเกี่ยวกับฝูงที่สอง", "It is in equilibrium": "อยู่ในสมดุล", "It departs from equilibrium: too few heterozygotes, e.g. inbreeding": "ไม่อยู่ในสมดุล: เฮเทอโรไซกัสน้อยเกินไป เช่น ผสมเลือดชิด", "It departs: too many heterozygotes": "ไม่อยู่ในสมดุล: เฮเทอโรไซกัสมากเกินไป", "6. 1 calf in 2,500 is born with a recessive defect. Estimate the carrier frequency (4 decimals).": "6. ลูกโค 1 ใน 2,500 ตัวเกิดมาเป็นโรคด้อย ประมาณความถี่พาหะ (ทศนิยม 4 ตำแหน่ง)", "7. 1,000 cows are bred to 10 bulls. Ne (1 decimal)?": "7. แม่โค 1,000 ตัวผสมกับพ่อพันธุ์ 10 ตัว Ne เท่าใด (ทศนิยม 1 ตำแหน่ง)", "8. Inbreeding increase per generation at that Ne, in % (2 decimals)": "8. การผสมเลือดชิดเพิ่มขึ้นต่อรุ่นที่ Ne นี้กี่เปอร์เซ็นต์ (ทศนิยม 2 ตำแหน่ง)", "9. A native herd has q = 0.15. A quarter of next generation's genes come from imported semen with q = 0.6. New q (4 decimals)?": "9. ฝูงพื้นเมืองมี q = 0.15 หนึ่งในสี่ของยีนรุ่นถัดไปมาจากน้ำเชื้อนำเข้าที่ q = 0.6 q ใหม่เท่าใด (ทศนิยม 4 ตำแหน่ง)", "10. Grading up: what % of an imported breed does a 5th-cross animal carry?": "10. การผสมแทนที่สายเลือด: สัตว์จากการผสมครั้งที่ 5 มีสายเลือดพันธุ์นำเข้ากี่เปอร์เซ็นต์", "Open PopGen Fish Pond. Koi colour is set by one gene with two alleles; heterozygotes look mottled. Its directions are built into the model: use the model's own labels for population size, fitness, migration and mutation. Record the proportion of one allele (pick one and stick with it).": "เปิด PopGen Fish Pond สีปลาคาร์ปถูกกำหนดด้วยยีนเดียวสองอัลลีล เฮเทอโรไซกัสมีลายด่าง คำแนะนำอยู่ในแบบจำลอง ใช้ชื่อปุ่มของแบบจำลองสำหรับขนาดประชากร ความเหมาะสม การย้ายถิ่น และการกลายพันธุ์ บันทึกสัดส่วนของอัลลีลหนึ่ง (เลือกหนึ่งตัวแล้วใช้ตลอด)", "B1 · Equilibrium (all conditions met)": "B1 · สมดุล (ครบทุกเงื่อนไข)", "Use a large population, equal fitness, no mutation or migration. Run about 50 generations, three times.": "ใช้ประชากรใหญ่ ความเหมาะสมเท่ากัน ไม่มีการกลายพันธุ์หรือการย้ายถิ่น รันประมาณ 50 รุ่น สามครั้ง", "After ~50 gen.": "หลังประมาณ 50 รุ่น", "Run 1": "ครั้งที่ 1", "Run 2": "ครั้งที่ 2", "Run 3": "ครั้งที่ 3", "B2 · Selection": "B2 · การคัดเลือก", "Lower the fitness of the fish homozygous for your chosen allele; keep everything else as in B1. Run three times.": "ลดความเหมาะสมของปลาที่เป็นฮอมอไซกัสของอัลลีลที่เลือก อย่างอื่นเหมือน B1 รันสามครั้ง", "B3 · Migration": "B3 · การย้ายถิ่น", "Reset fitness to equal. Turn on migration with immigrants rich in the other allele. Run three times.": "ตั้งความเหมาะสมให้เท่ากัน เปิดการย้ายถิ่นโดยผู้ย้ายเข้ามีอัลลีลอีกตัวมาก รันสามครั้ง", "1. Before running B1, what did you expect?": "1. ก่อนรัน B1 คาดว่าจะเกิดอะไร", "The allele to rise every time": "อัลลีลเพิ่มขึ้นทุกครั้ง", "No consistent change, only small random wobbles": "ไม่เปลี่ยนอย่างสม่ำเสมอ มีเพียงการแกว่งเล็ก ๆ แบบสุ่ม", "The allele to fall every time": "อัลลีลลดลงทุกครั้ง", "2. In B2, the homozygote for your allele had lower fitness. Which way should the allele move?": "2. ใน B2 ฮอมอไซกัสของอัลลีลที่เลือกมีความเหมาะสมต่ำกว่า อัลลีลควรเปลี่ยนไปทางใด", "Down, run after run": "ลดลงทุกครั้ง", "Up": "เพิ่มขึ้น", "Randomly, like B1": "สุ่ม เหมือน B1", "3. In B3, immigrants carried mostly the other allele. Which way should your allele move?": "3. ใน B3 ผู้ย้ายเข้ามีอัลลีลอีกตัวเป็นส่วนใหญ่ อัลลีลที่เลือกควรเปลี่ยนไปทางใด", "Down, toward the immigrants' frequency": "ลดลง เข้าหาความถี่ของผู้ย้ายเข้า", "No change": "ไม่เปลี่ยน", "4. Which Hardy–Weinberg condition did B2 break, and which did B3 break?": "4. B2 และ B3 ละเมิดเงื่อนไขฮาร์ดี-ไวน์เบิร์กข้อใดตามลำดับ", "Random mating; mutation": "ผสมพันธุ์แบบสุ่ม; การกลายพันธุ์", "No selection; no migration": "ไม่มีการคัดเลือก; ไม่มีการย้ายถิ่น", "Large population; no selection": "ประชากรใหญ่; ไม่มีการคัดเลือก", "Open Random Genetic Drift. Ten vials of flies; the bw allele (brown eyes) is tracked. Switch Stop_When_Fixed on, set Init_Prop_bw and Pop_Size, click Reset, then Go. Read Mean Fix. Time and each vial's Prop. bw at the end.": "เปิด Random Genetic Drift มีขวดแมลงหวี่ 10 ขวด ติดตามอัลลีล bw (ตาสีน้ำตาล) เปิด Stop_When_Fixed ตั้ง Init_Prop_bw และ Pop_Size กด Reset แล้วกด Go อ่านค่า Mean Fix. Time และ Prop. bw ของแต่ละขวดตอนจบ", "Setting": "การตั้งค่า", "Vials fixed at bw = 1.0": "ขวดที่ bw ตรึงที่ 1.0", "Vials lost bw (0)": "ขวดที่สูญเสีย bw (0)", "Mean Fix. Time": "เวลาเฉลี่ยถึงการตรึง (Mean Fix. Time)", "Pop_Size 10, Init 0.5": "Pop_Size 10, เริ่ม 0.5", "Pop_Size 40, Init 0.5": "Pop_Size 40, เริ่ม 0.5", "Pop_Size 10, Init 0.25": "Pop_Size 10, เริ่ม 0.25", "1. Which vials reached fixation sooner on average?": "1. ขวดแบบใดถึงการตรึงเร็วกว่าโดยเฉลี่ย", "Both the same": "เท่ากัน", "2. Starting at 0.5, about what share of vials should end fixed for bw?": "2. เริ่มที่ 0.5 ขวดที่ตรึงที่ bw ควรมีประมาณสัดส่วนเท่าใด", "None": "ไม่มีเลย", "About half": "ประมาณครึ่งหนึ่ง", "All of them": "ทั้งหมด", "3. Starting at 0.25, about how many of the 10 vials should fix bw?": "3. เริ่มที่ 0.25 จาก 10 ขวด ควรตรึงที่ bw ประมาณกี่ขวด", "About 2 or 3": "ประมาณ 2 หรือ 3", "About 7 or 8": "ประมาณ 7 หรือ 8", "4. Theory (Wright–Fisher) puts the average time to fixation from 0.5 at about 2.8 × N generations. What does it predict for N = 10?": "4. ทฤษฎี (Wright–Fisher) ระบุว่าเวลาเฉลี่ยถึงการตรึงจาก 0.5 ประมาณ 2.8 × N รุ่น ทำนายได้เท่าใดเมื่อ N = 10", "5. Going from 10 to 40 flies per vial should make fixation take about…": "5. เพิ่มจาก 10 เป็น 40 ตัวต่อขวด ควรทำให้การตรึงใช้เวลาประมาณ…", "the same time": "เท่าเดิม", "4 times longer": "นานขึ้น 4 เท่า", "16 times longer": "นานขึ้น 16 เท่า", "6. Link to farms: a village flock has Ne = 10. By how much (%) does inbreeding rise per generation?": "6. เชื่อมกับฟาร์ม: ฝูงไก่ในหมู่บ้านมี Ne = 10 การผสมเลือดชิดเพิ่มขึ้นต่อรุ่นกี่เปอร์เซ็นต์", "Open Random Genetic Effects. Three alleles: Yellow, Blue, Red. Click Setup, then Go, and let the mainland settle (about 30 generations) before each step. Record the allele proportions shown.": "เปิด Random Genetic Effects มีสามอัลลีล: เหลือง ฟ้า แดง กด Setup แล้ว Go รอให้ประชากรแผ่นดินใหญ่คงที่ (ประมาณ 30 รุ่น) ก่อนทุกขั้น บันทึกสัดส่วนอัลลีลที่แสดง", "Population": "ประชากร", "Yellow": "เหลือง", "Blue": "ฟ้า", "Red": "แดง", "Sum": "ผลรวม", "Mainland (settled)": "แผ่นดินใหญ่ (คงที่แล้ว)", "Mainland after bottleneck": "แผ่นดินใหญ่หลังคอขวด", "Island 1 (5 founders)": "เกาะ 1 (ผู้ก่อตั้ง 5 ตัว)", "Island 2 (5 founders from Island 1)": "เกาะ 2 (ผู้ก่อตั้ง 5 ตัวจากเกาะ 1)", "Mainland: default Mainland-K. Bottleneck: set Bottleneck-Size to 10, click Bottleneck, run 20 generations. Island 1: Colonize-1 with Founding-N-1 = 5 and Isle-1-K = 200. Island 2: Colonize-2 from Island 1 with Founding-N-2 = 5.": "แผ่นดินใหญ่: ใช้ Mainland-K ค่าเริ่มต้น คอขวด: ตั้ง Bottleneck-Size เป็น 10 กด Bottleneck แล้วรัน 20 รุ่น เกาะ 1: Colonize-1 โดย Founding-N-1 = 5 และ Isle-1-K = 200 เกาะ 2: Colonize-2 จากเกาะ 1 โดย Founding-N-2 = 5", "1. Compared with the settled mainland, the bottlenecked mainland's allele proportions…": "1. เทียบกับแผ่นดินใหญ่ที่คงที่ สัดส่วนอัลลีลของแผ่นดินใหญ่หลังคอขวด…", "stayed almost exactly the same": "เกือบเท่าเดิม", "shifted by chance, and an allele may have been lost": "เปลี่ยนไปโดยบังเอิญ และอาจสูญเสียอัลลีล", "always shifted toward Red": "เปลี่ยนไปทางสีแดงเสมอ", "2. Why can Island 1 look very different from the mainland?": "2. ทำไมเกาะ 1 จึงต่างจากแผ่นดินใหญ่มากได้", "Islands select for certain colours": "เกาะคัดเลือกสีบางสี", "Its 5 founders carried a random, small sample of the mainland's alleles": "ผู้ก่อตั้ง 5 ตัวเป็นตัวอย่างสุ่มเล็ก ๆ ของอัลลีลจากแผ่นดินใหญ่", "Migration from the mainland continues": "ยังมีการย้ายถิ่นจากแผ่นดินใหญ่", "3. Island 2 was founded from Island 1. What usually happens to diversity?": "3. เกาะ 2 ตั้งจากเกาะ 1 ความหลากหลายมักเป็นอย่างไร", "It recovers to mainland levels": "กลับมาเท่าแผ่นดินใหญ่", "It falls further: founders of founders": "ลดลงอีก: ผู้ก่อตั้งของผู้ก่อตั้ง", "It doubles": "เพิ่มเป็นสองเท่า", "4. Which farm situation is most like Island 1?": "4. สถานการณ์ในฟาร์มใดคล้ายเกาะ 1 มากที่สุด", "A large commercial broiler line": "สายพันธุ์ไก่เนื้อการค้าขนาดใหญ่", "A new herd started with a few imported animals of a rare breed": "ฝูงใหม่ที่เริ่มจากสัตว์นำเข้าไม่กี่ตัวของสายพันธุ์หายาก", "A herd that buys semen from many bulls every year": "ฝูงที่ซื้อน้ำเชื้อจากพ่อพันธุ์หลายตัวทุกปี", "1. Using your Part C results and the idea of Ne, advise a farmer who keeps a native chicken flock of 40 hens and 2 roosters.": "1. ใช้ผลส่วน C และแนวคิด Ne ให้คำแนะนำเกษตรกรที่เลี้ยงไก่พื้นเมือง แม่ไก่ 40 ตัว พ่อไก่ 2 ตัว", "2. Using your Fish Pond runs, explain why selection changes allele frequencies more predictably than drift.": "2. ใช้ผลการรัน Fish Pond อธิบายว่าทำไมการคัดเลือกเปลี่ยนความถี่อัลลีลได้คาดเดาได้มากกว่าการเปลี่ยนแปลงแบบสุ่ม", "2 × 0.7 × 0.3 × 400 = 168: the herd is in equilibrium.": "2 × 0.7 × 0.3 × 400 = 168: ฝูงอยู่ในสมดุล", "Expected 196, 168, 36; sum (O − E)² ÷ E.": "ค่าคาดหวัง 196, 168, 36 รวม (O − E)² ÷ E", "q = 0.02, 2pq = 2 × 0.98 × 0.02.": "q = 0.02, 2pq = 2 × 0.98 × 0.02", "q = √(1/2,500); carriers = 2pq.": "q = √(1/2,500) พาหะ = 2pq", "With all five conditions met, frequencies stay about the same.": "เมื่อครบห้าเงื่อนไข ความถี่คงที่โดยประมาณ", "Selection pushes in a consistent direction; drift does not.": "การคัดเลือกผลักไปทิศเดียวกันสม่ำเสมอ การเปลี่ยนแปลงแบบสุ่มไม่เป็นเช่นนั้น", "q′ = (1 − m) q + m × qₘ pulls toward the migrants.": "q′ = (1 − m) q + m × qₘ ดึงเข้าหาผู้ย้ายเข้า", "Drift is stronger in small populations.": "การเปลี่ยนแปลงแบบสุ่มรุนแรงในประชากรเล็ก", "The chance an allele drifts to fixation equals its starting frequency.": "โอกาสที่อัลลีลจะตรึงโดยบังเอิญเท่ากับความถี่เริ่มต้น", "2.8 × 10 = 28; compare with your Mean Fix. Time.": "2.8 × 10 = 28 เทียบกับค่า Mean Fix. Time ของตัวเอง", "Time to fixation grows in proportion to N.": "เวลาถึงการตรึงเพิ่มตาม N", "Founder effect.": "ผลจากผู้ก่อตั้ง", "Serial founder effects keep removing alleles.": "ผลจากผู้ก่อตั้งซ้อนกันทำให้อัลลีลหายไปเรื่อย ๆ", "Use a large population, equal fitness, no mutation or migration. Run about 50 generations, twice.": "ใช้ประชากรใหญ่ ความเหมาะสมเท่ากัน ไม่มีการกลายพันธุ์หรือการย้ายถิ่น รันประมาณ 50 รุ่น สองครั้ง", "Lower the fitness of the fish homozygous for your chosen allele; keep everything else as in B1. Run twice.": "ลดความเหมาะสมของปลาที่เป็นฮอมอไซกัสของอัลลีลที่เลือก อย่างอื่นเหมือน B1 รันสองครั้ง", "Reset fitness to equal. Turn on migration with immigrants rich in the other allele. Run twice.": "ตั้งความเหมาะสมให้เท่ากัน เปิดการย้ายถิ่นโดยผู้ย้ายเข้ามีอัลลีลอีกตัวมาก รันสองครั้ง", "Website not loading? Use the built-in simulator": "เว็บไม่โหลด? ใช้ตัวจำลองในหน้านี้", "Questions tagged \"For the curious, not graded\" give feedback, but they do not count toward your score or completion.": "คำถามที่ติดป้าย \"สำหรับผู้สนใจ ไม่คิดคะแนน\" มีผลตรวจให้ แต่ไม่นับในคะแนนหรือการทำครบ", "The herds are invented but realistic. Keep full values while you work. Round only the final answer, to 3 significant figures.": "ฝูงเป็นข้อมูลสมมติแต่สมจริง เก็บค่าเต็มระหว่างคำนวณ ปัดเฉพาะคำตอบสุดท้าย เป็นเลขนัยสำคัญ 3 ตัว", "1. Shorthorn herd: 196 red (RR), 168 roan (RW), 36 white (WW). Frequency of R (3 significant figures)?": "1. ฝูงโคชอร์ตฮอร์น: แดง (RR) 196 ตัว โรน (RW) 168 ตัว ขาว (WW) 36 ตัว ความถี่ของ R (เลขนัยสำคัญ 3 ตัว)", "(2 × 196 + 168) ÷ 800 = 0.700.": "(2 × 196 + 168) ÷ 800 = 0.700", "(440 + 120) ÷ 800 = 0.700.": "(440 + 120) ÷ 800 = 0.700", "4. χ² for the second herd against Hardy–Weinberg expectations (3 significant figures)": "4. χ² ของฝูงที่สองเทียบกับค่าคาดหวังฮาร์ดี-ไวน์เบิร์ก (เลขนัยสำคัญ 3 ตัว)", "2.9388 + 13.7143 + 16.0000 = 32.6531, so χ² = 32.7 (3 significant figures).": "2.9388 + 13.7143 + 16.0000 = 32.6531 จึงได้ χ² = 32.7 (เลขนัยสำคัญ 3 ตัว)", "Expected 196, 168, 36; sum (O − E)² ÷ E. Round only the final answer to 3 significant figures.": "ค่าคาดหวัง 196, 168, 36 รวม (O − E)² ÷ E ปัดเฉพาะคำตอบสุดท้าย เป็นเลขนัยสำคัญ 3 ตัว", "6. 1 calf in 2,500 is born with a recessive defect. Estimate the carrier frequency (3 significant figures).": "6. ลูกโค 1 ใน 2,500 ตัวเกิดมาเป็นโรคด้อย ประมาณความถี่พาหะ (เลขนัยสำคัญ 3 ตัว)", "q = 0.02, 2pq = 2 × 0.98 × 0.02 = 0.0392.": "q = 0.02, 2pq = 2 × 0.98 × 0.02 = 0.0392", "q = √(1/2,500); carriers = 2pq. Round only the final answer to 3 significant figures.": "q = √(1/2,500) พาหะ = 2pq ปัดเฉพาะคำตอบสุดท้าย เป็นเลขนัยสำคัญ 3 ตัว", "7. 1,000 cows are bred to 10 bulls. Ne (3 significant figures)?": "7. แม่โค 1,000 ตัวผสมกับพ่อพันธุ์ 10 ตัว Ne เท่าใด (เลขนัยสำคัญ 3 ตัว)", "4 × 10 × 1,000 ÷ 1,010 = 39.604, so Ne = 39.6 (3 significant figures).": "4 × 10 × 1,000 ÷ 1,010 = 39.604 จึงได้ Ne = 39.6 (เลขนัยสำคัญ 3 ตัว)", "Ne = 4 × Nm × Nf ÷ (Nm + Nf). Round only the final answer to 3 significant figures.": "Ne = 4 × Nm × Nf ÷ (Nm + Nf) ปัดเฉพาะคำตอบสุดท้าย เป็นเลขนัยสำคัญ 3 ตัว", "8. Inbreeding increase per generation at that Ne, in % (3 significant figures)": "8. การผสมเลือดชิดเพิ่มขึ้นต่อรุ่นที่ Ne นี้กี่เปอร์เซ็นต์ (เลขนัยสำคัญ 3 ตัว)", "1 ÷ (2 × 39.604) = 0.012625, so 1.26% (3 significant figures).": "1 ÷ (2 × 39.604) = 0.012625 จึงได้ 1.26% (เลขนัยสำคัญ 3 ตัว)", "Use the full value of Ne from question 7, not the rounded one. Round only the final answer to 3 significant figures.": "ใช้ค่า Ne เต็มจากข้อ 7 ไม่ใช่ค่าที่ปัดแล้ว ปัดเฉพาะคำตอบสุดท้าย เป็นเลขนัยสำคัญ 3 ตัว", "9. A native herd has q = 0.15. A quarter of next generation's genes come from imported semen with q = 0.6. New q (3 significant figures)?": "9. ฝูงพื้นเมืองมี q = 0.15 หนึ่งในสี่ของยีนรุ่นถัดไปมาจากน้ำเชื้อนำเข้าที่ q = 0.6 q ใหม่เท่าใด (เลขนัยสำคัญ 3 ตัว)", "0.75 × 0.15 + 0.25 × 0.6 = 0.2625, so q = 0.263 (3 significant figures).": "0.75 × 0.15 + 0.25 × 0.6 = 0.2625 จึงได้ q = 0.263 (เลขนัยสำคัญ 3 ตัว)", "New q = 0.75 × 0.15 + 0.25 × 0.6. Round only the final answer to 3 significant figures.": "q ใหม่ = 0.75 × 0.15 + 0.25 × 0.6 ปัดเฉพาะคำตอบสุดท้าย เป็นเลขนัยสำคัญ 3 ตัว", "10. Grading up: what % of an imported breed does a 5th-cross animal carry (3 significant figures)?": "10. การผสมแทนที่สายเลือด: สัตว์จากการผสมครั้งที่ 5 มีสายเลือดพันธุ์นำเข้ากี่เปอร์เซ็นต์ (เลขนัยสำคัญ 3 ตัว)", "1 − 0.5⁵ = 0.96875, so 96.9% (3 significant figures).": "1 − 0.5⁵ = 0.96875 จึงได้ 96.9% (เลขนัยสำคัญ 3 ตัว)", "Migration pulls the allele frequency toward the immigrants' frequency.": "การย้ายถิ่นดึงความถี่อัลลีลเข้าหาความถี่ของผู้ย้ายเข้า", "6. Link to farms: a village flock has Ne = 10. By how much (%) does inbreeding rise per generation (3 significant figures)?": "6. เชื่อมกับฟาร์ม: ฝูงไก่ในหมู่บ้านมี Ne = 10 การผสมเลือดชิดเพิ่มขึ้นต่อรุ่นกี่เปอร์เซ็นต์ (เลขนัยสำคัญ 3 ตัว)", "1 ÷ (2 × 10) = 0.05, so 5.00%.": "1 ÷ (2 × 10) = 0.05 จึงได้ 5.00%", "Divide 1 by 2 × Ne, then write it as a percentage.": "นำ 1 หารด้วย 2 × Ne แล้วเขียนเป็นเปอร์เซ็นต์", "For the curious, not graded (A8, A9, C6)": "สำหรับผู้สนใจ ไม่คิดคะแนน (A8, A9, C6)", "B1 equilibrium runs": "B1 การรันสมดุล", "B2 selection runs": "B2 การรันการคัดเลือก", "B3 migration runs": "B3 การรันการอพยพ", "D Mainland (settled)": "D แผ่นดินใหญ่ (ประชากรคงที่แล้ว)", "D Mainland after bottleneck": "D แผ่นดินใหญ่หลังคอขวด", "D Island 1 (5 founders)": "D เกาะ 1 (ผู้ก่อตั้ง 5 ตัว)", "D Island 2 (5 founders from Island 1)": "D เกาะ 2 (ผู้ก่อตั้ง 5 ตัวจากเกาะ 1)", "Yellow + Blue must be 1 or less.": "สีเหลือง + สีน้ำเงิน ต้องรวมกันไม่เกิน 1", "Name not entered": "ยังไม่ได้ใส่ชื่อ", "(not entered)": "(ยังไม่ได้ใส่)", "Pop_Size 10": "ขนาดประชากร (Pop_Size) 10", "Pop_Size 40": "ขนาดประชากร (Pop_Size) 40", "The models (open each in a new tab)": "แบบจำลอง (เปิดแต่ละตัวในแท็บใหม่)", "3. Random Genetic Effects (directions): bottlenecks and founders (optional, not graded)": "3. Random Genetic Effects (คำแนะนำ): คอขวดและผู้ก่อตั้ง (ไม่บังคับ ไม่คิดคะแนน)", "Your details and the mission": "ข้อมูลของคุณและภารกิจ", "Core path: Start, A, B, C and E (Part D is optional)": "เส้นทางหลัก: เริ่ม, A, B, C และ E (ส่วน D ไม่บังคับ)", "Questions tagged \"For the curious, not graded\" and all of Part D (Optional, not graded) give feedback, but they do not count toward your score or completion.": "คำถามที่ติดป้าย \"สำหรับผู้สนใจ ไม่คิดคะแนน\" และทุกข้อในส่วน D (ไม่บังคับ ไม่คิดคะแนน) มีผลตรวจให้ แต่ไม่นับในคะแนนหรือการทำครบ", "Optional, not graded. Do this part if you have time. It is not in the 90-minute core.": "ไม่บังคับ ไม่คิดคะแนน ทำส่วนนี้ถ้ามีเวลา ไม่อยู่ในเส้นทางหลัก 90 นาที", "Optional: Part D": "ไม่บังคับ: ส่วน D", "Short of time? One run for each of B1, B2 and B3 is enough for the core. The second run is extra.": "เวลาไม่พอ? รันอย่างละครั้งสำหรับ B1, B2 และ B3 ก็พอสำหรับส่วนหลัก การรันครั้งที่สองเป็นส่วนเสริม", "founders questions (optional, not graded)": "คำถามเรื่องผู้ก่อตั้ง (ไม่บังคับ ไม่คิดคะแนน)", "Optional, not graded": "ไม่บังคับ ไม่คิดคะแนน", "optional": "ไม่บังคับ"};;(function(x){for(var k in x)window.__TH[k]=x[k];})({"It slowly falls": "ค่อย ๆ ลดลง", "7. B4(a): mutation R → r only, at a small rate. What happens to R?": "7. B4(a): กลายพันธุ์ R เป็น r อย่างเดียว ที่อัตราต่ำ R เป็นอย่างไร", "Formulas from Class 12": "สูตรจากครั้งที่ 12", "3. In B3, the migrants had R = 0.9 and the pond started at R = 0.5. Which way should R move?": "3. ใน B3 ผู้ย้ายเข้ามี R = 0.9 และบ่อเริ่มที่ R = 0.5 R ควรเปลี่ยนไปทางใด", "5. Yellow started rare (about 0.04). Why was yellow the allele most likely to be lost?": "5. สีเหลืองเริ่มต้นหายาก (ประมาณ 0.04) ทำไมจึงมีโอกาสสูญหายมากที่สุด", "2. In B2, rr fish had lower fitness. Which way should R (p) move?": "2. ใน B2 ปลา rr มีความเหมาะสมต่ำกว่า R (p) ควรเปลี่ยนไปทางใด", "It always rises": "เพิ่มขึ้นเสมอ", "It does not change": "ไม่เปลี่ยน", "A rare allele sits in few animals, so a small sample can easily miss it": "อัลลีลหายาก อยู่ในสัตว์ไม่กี่ตัว ตัวอย่างเล็กจึงพลาดได้ง่าย", "6. B4(b): a pond with size and capacity 20, run 5 times. What happens to R?": "6. B4(b): บ่อขนาดและขีดจำกัด 20 ตัว รัน 5 ครั้ง R เป็นอย่างไร", "Up, run after run": "เพิ่มขึ้นทุกครั้ง", "Selection removes yellow": "การคัดเลือกกำจัดสีเหลือง", "Down, run after run": "ลดลงทุกครั้ง", "5 founders: a smaller sample": "5 ตัว: ตัวอย่างเล็กกว่า", "Yellow is recessive": "สีเหลืองเป็นลักษณะด้อย", "3. Island 2 was also founded by 5 animals from the same mainland. Why can its allele proportions differ from Island 1's?": "3. เกาะ 2 ก็เริ่มจากสัตว์ 5 ตัวจากแผ่นดินใหญ่เดียวกัน ทำไมสัดส่วนอัลลีลจึงต่างจากเกาะ 1 ได้", "Island 2 copied Island 1": "เกาะ 2 ลอกเกาะ 1", "It stays near the start in every run": "อยู่ใกล้ค่าเริ่มต้นทุกครั้ง", "Each island's 5 founders are a different random sample of the mainland's alleles": "ผู้ก่อตั้ง 5 ตัวของแต่ละเกาะเป็นตัวอย่างสุ่มของอัลลีลแผ่นดินใหญ่ที่ต่างกัน", "6. Which island should look more like the mainland: 5 founders or 50 founders?": "6. เกาะใดควรคล้ายแผ่นดินใหญ่มากกว่า: ผู้ก่อตั้ง 5 หรือ 50 ตัว", "Up, toward 0.9": "เพิ่มขึ้น ไปทาง 0.9", "It rises quickly": "เพิ่มขึ้นเร็ว", "5. Class 12, Experiment 1: a pond starts at R = 0.1. What proportion of the fish should be spotted (Rr) when the bars match Hardy–Weinberg (3 significant figures)?": "5. ครั้งที่ 12 การทดลองที่ 1: บ่อเริ่มที่ R = 0.1 ปลาลาย (Rr) ควรมีสัดส่วนเท่าใดเมื่อแท่งตรงกับฮาร์ดี-ไวน์เบิร์ก (เลขนัยสำคัญ 3 ตัว)", "No difference": "ไม่ต่างกัน", "Each run wanders differently and may end at 0 or 1": "แต่ละครั้งแกว่งต่างกัน และอาจจบที่ 0 หรือ 1", "The two islands select for different colours": "สองเกาะคัดเลือกสีต่างกัน", "9. A native herd has q = 0.15. A quarter of next generation's genes come from imported semen with q = 0.6, so m = 0.25 and qₘ = 0.6. New q (3 significant figures)?": "9. ฝูงพื้นเมืองมี q = 0.15 หนึ่งในสี่ของยีนรุ่นถัดไปมาจากน้ำเชื้อนำเข้าที่ q = 0.6 ดังนั้น m = 0.25 และ qₘ = 0.6 q ใหม่เท่าใด (เลขนัยสำคัญ 3 ตัว)", "50 founders: a bigger sample": "50 ตัว: ตัวอย่างใหญ่กว่า"});;(function(x){for(var k in x)window.__TH[k]=x[k];})({"In Half and half, what did one generation of random mating change?": "ในภารกิจครึ่งต่อครึ่ง การผสมพันธุ์แบบสุ่ม 1 รุ่นเปลี่ยนอะไร", "p changed a lot, and the genotype shares stayed the same": "p เปลี่ยนมาก แต่สัดส่วนจีโนไทป์คงเดิม", "p stayed about the same, and the genotype shares moved to p² , 2pq and q²": "p แทบไม่เปลี่ยน แต่สัดส่วนจีโนไทป์เปลี่ยนเป็น p², 2pq และ q²", "p stayed about the same, and the genotype shares moved to p², 2pq and q²": "p แทบไม่เปลี่ยน แต่สัดส่วนจีโนไทป์เปลี่ยนเป็น p², 2pq และ q²", "Neither p nor the genotype shares changed": "ทั้ง p และสัดส่วนจีโนไทป์ไม่เปลี่ยน", "Random mating restores Hardy–Weinberg proportions in one generation, but it does not change the allele frequency.": "การผสมพันธุ์แบบสุ่มทำให้สัดส่วนกลับสู่สมดุลฮาร์ดี-ไวน์เบิร์กได้ใน 1 รุ่น แต่ไม่เปลี่ยนความถี่แอลลีล", "In The hawk, pale chicks were caught more often. Which way did p (the frequency of Bl) move?": "ในภารกิจเหยี่ยวมาแล้ว ลูกไก่สีอ่อนถูกจับบ่อยกว่า p (ความถี่ของ Bl) เปลี่ยนไปทางไหน", "Down, generation after generation": "ลดลง รุ่นแล้วรุ่นเล่า", "Up, generation after generation": "เพิ่มขึ้น รุ่นแล้วรุ่นเล่า", "Randomly, as in Half and half": "ขึ้นลงแบบสุ่ม เหมือนในครึ่งต่อครึ่ง", "The hawk removes more Bl alleles than bl+ alleles each generation, so p falls in the same direction every time. That is selection.": "เหยี่ยวกำจัดแอลลีล Bl มากกว่า bl+ ในทุกรุ่น p จึงลดลงในทิศทางเดียวกันทุกครั้ง นี่คือการคัดเลือก", "In The neighbor's roosters, your flock started at p = 0.10 and the neighbor's flock was at 0.90. Which way did your p move?": "ในภารกิจไก่จากบ้านข้าง ๆ ฝูงของคุณเริ่มที่ p = 0.10 และฝูงข้างบ้านอยู่ที่ 0.90 p ของคุณเปลี่ยนไปทางไหน", "Up, toward 0.90": "เพิ่มขึ้น เข้าหา 0.90", "Down, toward 0": "ลดลง เข้าหา 0", "It did not change": "ไม่เปลี่ยน", "Migration pulls the allele frequency toward the migrants' frequency.": "การย้ายถิ่นดึงความถี่แอลลีลเข้าหาความถี่ของผู้ย้ายเข้า", "Which Hardy–Weinberg condition did The hawk break, and which did The neighbor's roosters break?": "ภารกิจเหยี่ยวมาแล้วละเมิดเงื่อนไขฮาร์ดี-ไวน์เบิร์กข้อใด และภารกิจไก่จากบ้านข้าง ๆ ละเมิดข้อใด", "A flock has p = 0.1 for Bl. In Hardy–Weinberg proportions, what share of the birds should be blue (Blbl+) (3 significant figures)?": "ฝูงหนึ่งมี p ของ Bl = 0.1 ถ้าอยู่ในสัดส่วนฮาร์ดี-ไวน์เบิร์ก ไก่สีเทาฟ้า (Blbl+) ควรมีสัดส่วนเท่าไร (เลขนัยสำคัญ 3 ตัว)", "2pq = 2 × 0.1 × 0.9 = 0.180. Black / blue / splash = 0.81 / 0.18 / 0.01.": "2pq = 2 × 0.1 × 0.9 = 0.180 ดำ / เทาฟ้า / สแปลช = 0.81 / 0.18 / 0.01", "q = 1 − p = 0.9. Blue birds are heterozygotes, so their share is 2pq.": "q = 1 − p = 0.9 ไก่สีเทาฟ้าเป็นเฮเทอโรไซโกต สัดส่วนจึงเท่ากับ 2pq", "Use your B2 table. By how much did p change in The hawk, from the start to generation 11 (p after 11 generations minus p at the start, 3 decimals)? Use a minus sign if p fell.": "ใช้ตาราง B2 ของคุณ p ในภารกิจเหยี่ยวมาแล้วเปลี่ยนไปเท่าไรจากตอนเริ่มถึงรุ่นที่ 11 (p หลัง 11 รุ่น ลบ p ตอนเริ่ม ทศนิยม 3 ตำแหน่ง) ใส่เครื่องหมายลบถ้า p ลดลง", "Change = p after 11 generations − p at the start, from your own flock.": "การเปลี่ยนแปลง = p หลัง 11 รุ่น − p ตอนเริ่ม จากฝูงของคุณเอง", "Play The hawk to the end first, so both boxes in the B2 table are filled. Then subtract the start from generation 11.": "เล่นภารกิจเหยี่ยวมาแล้วให้จบก่อน เพื่อให้ช่องในตาราง B2 มีค่าครบ แล้วนำค่ารุ่นที่ 11 ลบค่าตอนเริ่ม", "In A new feather, how many new Bl copies appear per generation at the real mutation rate (2Nuq with N = 500, u = 0.00001 and q = 1)?": "ในภารกิจขนสีใหม่ ที่อัตราการกลายพันธุ์จริง จะเกิดแอลลีล Bl ใหม่กี่ชุดต่อรุ่น (2Nuq โดย N = 500, u = 0.00001 และ q = 1)", "About 0.01, so about one new copy every hundred generations": "ประมาณ 0.01 คือประมาณหนึ่งชุดใหม่ทุกร้อยรุ่น", "About 10": "ประมาณ 10", "About 1,000": "ประมาณ 1,000", "2 × 500 × 0.00001 × 1 = 0.01. Mutation is a very slow force on its own.": "2 × 500 × 0.00001 × 1 = 0.01 การกลายพันธุ์เพียงอย่างเดียวเป็นแรงที่ช้ามาก", "Which flocks lost or fixed Bl sooner: the flocks of 8 birds or the flocks of 200?": "ฝูงไหนสูญเสียหรือตรึง Bl เร็วกว่า ฝูง 8 ตัวหรือฝูง 200 ตัว", "The flocks of 8": "ฝูง 8 ตัว", "The flocks of 200": "ฝูง 200 ตัว", "Both the same": "เท่ากัน", "Drift is stronger in small populations.": "การเปลี่ยนแปลงแบบสุ่มมีผลแรงกว่าในประชากรขนาดเล็ก", "Starting at p = 0.5, about what share of small flocks should end fixed for Bl (all splash)?": "ถ้าเริ่มที่ p = 0.5 ฝูงเล็กประมาณสัดส่วนเท่าไรจะจบที่การตรึง Bl (เป็นสแปลชทั้งหมด)", "None": "ไม่มีเลย", "About half": "ประมาณครึ่งหนึ่ง", "All of them": "ทั้งหมด", "The chance that an allele drifts to fixation equals its starting frequency.": "โอกาสที่แอลลีลจะถูกตรึงโดยการเปลี่ยนแปลงแบบสุ่มเท่ากับความถี่เริ่มต้นของมัน", "If the small flocks had started at p = 0.25, about how many of the 10 should fix Bl?": "ถ้าฝูงเล็กเริ่มที่ p = 0.25 จาก 10 ฝูง ประมาณกี่ฝูงจะตรึง Bl", "About 2 or 3": "ประมาณ 2 หรือ 3", "About 5": "ประมาณ 5", "About 7 or 8": "ประมาณ 7 หรือ 8", "0.25 × 10 ≈ 2.5.": "0.25 × 10 ≈ 2.5", "Theory (Wright–Fisher) puts the average time to fixation from p = 0.5 at about 2.8 × N generations. What does it predict for a flock of N = 8 birds (3 significant figures)?": "ทฤษฎี (Wright–Fisher) ให้เวลาเฉลี่ยจนถึงการตรึงจาก p = 0.5 ประมาณ 2.8 × N รุ่น ทำนายได้เท่าไรสำหรับฝูง N = 8 ตัว (เลขนัยสำคัญ 3 ตัว)", "2.8 × 8 = 22.4 generations. Compare this with the faint lines of your 8-bird flocks.": "2.8 × 8 = 22.4 รุ่น เทียบกับเส้นจาง ๆ ของฝูง 8 ตัวของคุณ", "Going from 8 to 200 birds should make fixation take about…": "ถ้าเพิ่มจาก 8 เป็น 200 ตัว เวลาจนถึงการตรึงควรเป็นประมาณ…", "the same time": "เท่าเดิม", "25 times longer": "นานขึ้น 25 เท่า", "625 times longer": "นานขึ้น 625 เท่า", "Time to fixation grows in proportion to N, and 200 ÷ 8 = 25.": "เวลาจนถึงการตรึงเพิ่มตาม N และ 200 ÷ 8 = 25", "Compare the two drift rows of your C2 table. What did keeping only 2 roosters do?": "เทียบสองแถวของการเปลี่ยนแปลงแบบสุ่มในตาราง C2 การเลี้ยงพ่อไก่เพียง 2 ตัวทำให้เกิดอะไร", "More flocks lost or fixed Bl: 100 birds drifted like a flock of about 8": "ฝูงสูญเสียหรือตรึง Bl มากขึ้น ไก่ 100 ตัวเปลี่ยนแปลงแบบสุ่มเหมือนฝูงราว 8 ตัว", "Nothing: 100 birds are 100 birds, whatever the sex ratio": "ไม่มีผล ไก่ 100 ตัวก็คือ 100 ตัว ไม่ว่าสัดส่วนเพศจะเป็นอย่างไร", "Fewer flocks lost or fixed Bl": "ฝูงสูญเสียหรือตรึง Bl น้อยลง", "Every chick has one of only two fathers, so Ne is about 7.8, not 100. Drift follows Ne.": "ลูกไก่ทุกตัวมีพ่อเพียงหนึ่งในสองตัว Ne จึงประมาณ 7.8 ไม่ใช่ 100 การเปลี่ยนแปลงแบบสุ่มเป็นไปตาม Ne", "Link to farms: a village flock has Ne = 10. By how much (%) does inbreeding rise per generation (3 significant figures)?": "เชื่อมกับฟาร์ม ฝูงไก่บ้านมี Ne = 10 อัตราเลือดชิดเพิ่มขึ้นกี่เปอร์เซ็นต์ต่อรุ่น (เลขนัยสำคัญ 3 ตัว)", "1 ÷ (2 × 10) = 0.05, so 5.00%.": "1 ÷ (2 × 10) = 0.05 จึงเท่ากับ 5.00%", "Divide 1 by 2 × Ne, then write it as a percentage.": "นำ 1 หารด้วย 2 × Ne แล้วเขียนเป็นเปอร์เซ็นต์", "The flood left 8 birds picked by luck. Compared with the flock before the flood, their p…": "น้ำท่วมเหลือไก่ 8 ตัวที่รอดเพราะโชค เมื่อเทียบกับฝูงก่อนน้ำท่วม p ของไก่กลุ่มนี้…", "stayed almost exactly the same": "แทบเท่าเดิม", "shifted by chance, and an allele could even be lost": "เปลี่ยนไปโดยบังเอิญ และอาจถึงขั้นสูญเสียแอลลีลหนึ่งไป", "always moved toward splash": "เปลี่ยนไปทางสแปลชเสมอ", "A small random sample rarely carries the same allele frequency as the whole flock. This is a bottleneck.": "ตัวอย่างสุ่มขนาดเล็กแทบไม่มีความถี่แอลลีลเท่ากับทั้งฝูง นี่คือคอขวด", "Which farm situation is most like the 8 flood survivors?": "สถานการณ์ในฟาร์มแบบใดเหมือนไก่ 8 ตัวที่รอดจากน้ำท่วมที่สุด", "A large commercial broiler line": "สายพันธุ์ไก่เนื้อเชิงพาณิชย์ขนาดใหญ่", "A new flock started with a few birds of a rare native breed": "ฝูงใหม่ที่เริ่มจากไก่พื้นเมืองพันธุ์หายากเพียงไม่กี่ตัว", "A farm that buys new roosters from many farms every year": "ฟาร์มที่ซื้อพ่อไก่ใหม่จากหลายฟาร์มทุกปี", "A few founders carry only a sample of the breed's alleles. A popular AI sire acts the same way.": "ผู้ก่อตั้งไม่กี่ตัวมีแอลลีลเพียงบางส่วนของพันธุ์ พ่อพันธุ์ผสมเทียมที่ใช้กันมากก็ส่งผลแบบเดียวกัน", "A rare allele (p about 0.04) is the one most likely to be lost after a bottleneck. Why?": "แอลลีลที่หายาก (p ประมาณ 0.04) มีโอกาสสูญหายหลังคอขวดมากที่สุด เพราะอะไร", "A rare allele sits in few birds, so a small sample can easily miss it": "แอลลีลหายากอยู่ในไก่ไม่กี่ตัว ตัวอย่างขนาดเล็กจึงพลาดมันได้ง่าย", "It is recessive": "เพราะเป็นลักษณะด้อย", "Selection removes it": "เพราะการคัดเลือกกำจัดมัน", "Small samples (small flocks, bottlenecks, few founders) miss rare alleles. A lost allele does not come back.": "ตัวอย่างขนาดเล็ก (ฝูงเล็ก คอขวด ผู้ก่อตั้งน้อย) มักพลาดแอลลีลหายาก แอลลีลที่สูญหายไปแล้วจะไม่กลับมา", "In Birds of a feather, how does inbreeding differ from choosing a mate of the same colour?": "ในภารกิจขนสีเดียวอยู่ด้วยกัน การผสมเลือดชิดต่างจากการเลือกคู่สีเดียวกันอย่างไร", "Inbreeding raises homozygosity at every gene; same-colour mating mainly at the colour gene": "การผสมเลือดชิดเพิ่มความเป็นโฮโมไซโกตในทุกยีน การเลือกคู่สีเดียวกันเพิ่มเฉพาะที่ยีนสีขนเป็นหลัก", "They are the same thing": "เป็นสิ่งเดียวกัน", "Same-colour mating changes p; inbreeding does not": "การเลือกคู่สีเดียวกันเปลี่ยน p แต่การผสมเลือดชิดไม่เปลี่ยน", "Inbreeding pairs relatives, who share genes across the whole genome. Same-colour mating sorts birds by one gene. Neither changes p by itself.": "การผสมเลือดชิดจับคู่ญาติที่มียีนร่วมกันทั้งจีโนม การเลือกคู่สีเดียวกันคัดแยกไก่ตามยีนเดียว ทั้งสองแบบไม่เปลี่ยน p ด้วยตัวเอง", "In Only blue, please, what do blue × blue matings give, generation after generation?": "ในภารกิจขอแต่สีเทาฟ้า การผสมเทาฟ้า × เทาฟ้าให้ลูกแบบใดในทุก ๆ รุ่น", "All blue chicks after a few generations": "ลูกเป็นเทาฟ้าทั้งหมดหลังผ่านไปไม่กี่รุ่น", "About 1/4 black, 1/2 blue and 1/4 splash every generation": "ดำประมาณ 1/4 เทาฟ้า 1/2 และสแปลช 1/4 ทุกรุ่น", "All splash chicks": "ลูกเป็นสแปลชทั้งหมด", "Blue birds are heterozygotes, so blue × blue keeps giving 1 : 2 : 1.": "ไก่เทาฟ้าเป็นเฮเทอโรไซโกต การผสมเทาฟ้า × เทาฟ้าจึงให้ 1 : 2 : 1 เสมอ", "Using your Part C results (The flood and Too few roosters) and the idea of Ne, advise a farmer who keeps a native chicken flock of 40 hens and 2 roosters.": "ใช้ผลในส่วน C ของคุณ (น้ำท่วมฟาร์ม และพ่อไก่น้อยเกินไป) และแนวคิดเรื่อง Ne ให้คำแนะนำเกษตรกรที่เลี้ยงไก่พื้นเมือง แม่ไก่ 40 ตัวและพ่อไก่ 2 ตัว", "Using your Part B missions (Half and half and The hawk), explain why selection changes allele frequencies more predictably than drift.": "ใช้ภารกิจในส่วน B ของคุณ (ครึ่งต่อครึ่ง และเหยี่ยวมาแล้ว) อธิบายว่าทำไมการคัดเลือกเปลี่ยนความถี่แอลลีลได้อย่างคาดการณ์ได้มากกว่าการเปลี่ยนแปลงแบบสุ่ม", "Part B · questions": "ส่วน B · คำถาม", "Part C · questions": "ส่วน C · คำถาม", "B1 Half and half (game)": "B1 ครึ่งต่อครึ่ง (เกม)", "B1 results": "ผล B1", "B2 The hawk (game)": "B2 เหยี่ยวมาแล้ว (เกม)", "B2 results": "ผล B2", "B3 The neighbor's roosters (game)": "B3 ไก่จากบ้านข้าง ๆ (เกม)", "B3 results": "ผล B3", "C1 The flood (game)": "C1 น้ำท่วมฟาร์ม (เกม)", "C1 results": "ผล C1", "C2 Too few roosters (game)": "C2 พ่อไก่น้อยเกินไป (เกม)", "C2 results": "ผล C2", "For the curious, not graded (A8, A9, B4 A new feather, B7, C7)": "สำหรับผู้สนใจ ไม่คิดคะแนน (A8, A9, B4 ขนสีใหม่, B7, C7)", "Part D · more missions (optional, not graded)": "ส่วน D · ภารกิจเพิ่มเติม (ไม่บังคับ ไม่คิดคะแนน)", "The game": "เกม", "Flock in Balance": "ฝูงไก่ในสมดุล", "1. In Half and half, what did one generation of random mating change?": "1. ในภารกิจครึ่งต่อครึ่ง การผสมพันธุ์แบบสุ่ม 1 รุ่นเปลี่ยนอะไร", "2. In The hawk, pale chicks were caught more often. Which way did p (the frequency of Bl) move?": "2. ในภารกิจเหยี่ยวมาแล้ว ลูกไก่สีอ่อนถูกจับบ่อยกว่า p (ความถี่ของ Bl) เปลี่ยนไปทางไหน", "3. In The neighbor's roosters, your flock started at p = 0.10 and the neighbor's flock was at 0.90. Which way did your p move?": "3. ในภารกิจไก่จากบ้านข้าง ๆ ฝูงของคุณเริ่มที่ p = 0.10 และฝูงข้างบ้านอยู่ที่ 0.90 p ของคุณเปลี่ยนไปทางไหน", "4. Which Hardy–Weinberg condition did The hawk break, and which did The neighbor's roosters break?": "4. ภารกิจเหยี่ยวมาแล้วละเมิดเงื่อนไขฮาร์ดี-ไวน์เบิร์กข้อใด และภารกิจไก่จากบ้านข้าง ๆ ละเมิดข้อใด", "5. A flock has p = 0.1 for Bl. In Hardy–Weinberg proportions, what share of the birds should be blue (Blbl+) (3 significant figures)?": "5. ฝูงหนึ่งมี p ของ Bl = 0.1 ถ้าอยู่ในสัดส่วนฮาร์ดี-ไวน์เบิร์ก ไก่สีเทาฟ้า (Blbl+) ควรมีสัดส่วนเท่าไร (เลขนัยสำคัญ 3 ตัว)", "6. Use your B2 table. By how much did p change in The hawk, from the start to generation 11 (p after 11 generations minus p at the start, 3 decimals)? Use a minus sign if p fell.": "6. ใช้ตาราง B2 ของคุณ p ในภารกิจเหยี่ยวมาแล้วเปลี่ยนไปเท่าไรจากตอนเริ่มถึงรุ่นที่ 11 (p หลัง 11 รุ่น ลบ p ตอนเริ่ม ทศนิยม 3 ตำแหน่ง) ใส่เครื่องหมายลบถ้า p ลดลง", "7. In A new feather, how many new Bl copies appear per generation at the real mutation rate (2Nuq with N = 500, u = 0.00001 and q = 1)?": "7. ในภารกิจขนสีใหม่ ที่อัตราการกลายพันธุ์จริง จะเกิดแอลลีล Bl ใหม่กี่ชุดต่อรุ่น (2Nuq โดย N = 500, u = 0.00001 และ q = 1)", "1. Which flocks lost or fixed Bl sooner: the flocks of 8 birds or the flocks of 200?": "1. ฝูงไหนสูญเสียหรือตรึง Bl เร็วกว่า ฝูง 8 ตัวหรือฝูง 200 ตัว", "2. Starting at p = 0.5, about what share of small flocks should end fixed for Bl (all splash)?": "2. ถ้าเริ่มที่ p = 0.5 ฝูงเล็กประมาณสัดส่วนเท่าไรจะจบที่การตรึง Bl (เป็นสแปลชทั้งหมด)", "3. If the small flocks had started at p = 0.25, about how many of the 10 should fix Bl?": "3. ถ้าฝูงเล็กเริ่มที่ p = 0.25 จาก 10 ฝูง ประมาณกี่ฝูงจะตรึง Bl", "4. Theory (Wright–Fisher) puts the average time to fixation from p = 0.5 at about 2.8 × N generations. What does it predict for a flock of N = 8 birds (3 significant figures)?": "4. ทฤษฎี (Wright–Fisher) ให้เวลาเฉลี่ยจนถึงการตรึงจาก p = 0.5 ประมาณ 2.8 × N รุ่น ทำนายได้เท่าไรสำหรับฝูง N = 8 ตัว (เลขนัยสำคัญ 3 ตัว)", "5. Going from 8 to 200 birds should make fixation take about…": "5. ถ้าเพิ่มจาก 8 เป็น 200 ตัว เวลาจนถึงการตรึงควรเป็นประมาณ…", "6. Compare the two drift rows of your C2 table. What did keeping only 2 roosters do?": "6. เทียบสองแถวของการเปลี่ยนแปลงแบบสุ่มในตาราง C2 การเลี้ยงพ่อไก่เพียง 2 ตัวทำให้เกิดอะไร", "7. Link to farms: a village flock has Ne = 10. By how much (%) does inbreeding rise per generation (3 significant figures)?": "7. เชื่อมกับฟาร์ม ฝูงไก่บ้านมี Ne = 10 อัตราเลือดชิดเพิ่มขึ้นกี่เปอร์เซ็นต์ต่อรุ่น (เลขนัยสำคัญ 3 ตัว)", "1. The flood left 8 birds picked by luck. Compared with the flock before the flood, their p…": "1. น้ำท่วมเหลือไก่ 8 ตัวที่รอดเพราะโชค เมื่อเทียบกับฝูงก่อนน้ำท่วม p ของไก่กลุ่มนี้…", "2. Which farm situation is most like the 8 flood survivors?": "2. สถานการณ์ในฟาร์มแบบใดเหมือนไก่ 8 ตัวที่รอดจากน้ำท่วมที่สุด", "3. A rare allele (p about 0.04) is the one most likely to be lost after a bottleneck. Why?": "3. แอลลีลที่หายาก (p ประมาณ 0.04) มีโอกาสสูญหายหลังคอขวดมากที่สุด เพราะอะไร", "4. In Birds of a feather, how does inbreeding differ from choosing a mate of the same colour?": "4. ในภารกิจขนสีเดียวอยู่ด้วยกัน การผสมเลือดชิดต่างจากการเลือกคู่สีเดียวกันอย่างไร", "5. In Only blue, please, what do blue × blue matings give, generation after generation?": "5. ในภารกิจขอแต่สีเทาฟ้า การผสมเทาฟ้า × เทาฟ้าให้ลูกแบบใดในทุก ๆ รุ่น", "1. Using your Part C results (The flood and Too few roosters) and the idea of Ne, advise a farmer who keeps a native chicken flock of 40 hens and 2 roosters.": "1. ใช้ผลในส่วน C ของคุณ (น้ำท่วมฟาร์ม และพ่อไก่น้อยเกินไป) และแนวคิดเรื่อง Ne ให้คำแนะนำเกษตรกรที่เลี้ยงไก่พื้นเมือง แม่ไก่ 40 ตัวและพ่อไก่ 2 ตัว", "2. Using your Part B missions (Half and half and The hawk), explain why selection changes allele frequencies more predictably than drift.": "2. ใช้ภารกิจในส่วน B ของคุณ (ครึ่งต่อครึ่ง และเหยี่ยวมาแล้ว) อธิบายว่าทำไมการคัดเลือกเปลี่ยนความถี่แอลลีลได้อย่างคาดการณ์ได้มากกว่าการเปลี่ยนแปลงแบบสุ่ม"});</script><script>(function(){
+var TH = window.__TH || {};
+var LKEY="lab_lang";
+function getLang(){try{return localStorage.getItem(LKEY)==="en"?"en":"both"}catch(e){return "both"}}
+var LANG=getLang();
+function optSync(){document.querySelectorAll("option[data-en]").forEach(function(o){var t=LANG==="en"?o.getAttribute("data-en"):o.getAttribute("data-en")+" \u00b7 "+o.getAttribute("data-th");if(o.textContent!==t)o.textContent=t;o.setAttribute("data-thk",o.textContent);});}
+function setLang(m){LANG=m==="en"?"en":"both";document.documentElement.setAttribute("data-lang",LANG);try{localStorage.setItem(LKEY,LANG)}catch(e){}
+  document.querySelectorAll(".langsw button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-l")===LANG));});optSync();}
+function buildSwitch(){if(document.querySelector(".langsw"))return;var bar=document.querySelector(".bar");if(!bar)return;var d=document.createElement("div");d.className="langsw no-th";d.setAttribute("role","group");d.setAttribute("aria-label","Language");
+  d.innerHTML='<button type="button" data-l="both">EN + \u0e44\u0e17\u0e22</button><button type="button" data-l="en">EN</button>';d.addEventListener("click",function(e){var b=e.target.closest("button");if(b)setLang(b.getAttribute("data-l"));});bar.appendChild(d);}
+var PARE=/\s?\([^()]*[\u0E00-\u0E7F][^()]*\)/g;
+function wrapParen(){var root=document.querySelector("main");if(!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),list=[],n;
+  while((n=w.nextNode())){var v=n.nodeValue;if(v.indexOf("(")<0||!/[\u0E00-\u0E7F]/.test(v))continue;var p=n.parentNode;if(!p||!p.closest||p.closest("script,style,textarea,option,svg,.th2,.th,.thi,.no-th,.aln,.mrna,.seq,#steps"))continue;list.push(n);}
+  list.forEach(function(n){var v=n.nodeValue,last=0,frag=document.createDocumentFragment(),m,hit=false;PARE.lastIndex=0;
+    while((m=PARE.exec(v))){hit=true;if(m.index>last)frag.appendChild(document.createTextNode(v.slice(last,m.index)));var sp=document.createElement("span");sp.className="thi";sp.textContent=m[0];frag.appendChild(sp);last=m.index+m[0].length;}
+    if(!hit)return;if(last<v.length)frag.appendChild(document.createTextNode(v.slice(last)));n.parentNode.replaceChild(frag,n);});}
+var HINTIDX=null;
+function strip(h){return norm(String(h).replace(/<[^>]+>/g,""));}
+function buildHintIndex(){var idx={},seen=typeof WeakSet==="function"?new WeakSet():null;var src=[];try{src=window.__HQ?window.__HQ():[];}catch(e){}
+  function isQ(q){return q&&typeof q.k==="string"&&(typeof q.why==="string"||typeof q.hint==="string"||(typeof q.q==="string"&&("a" in q)));}
+  function walk(v,d){try{if(!v||typeof v!=="object"||v.nodeType||d>3)return;if(seen){if(seen.has(v))return;seen.add(v);}
+    if(Array.isArray(v)){v.forEach(function(x){walk(x,d+1);});return;}
+    if(isQ(v)&&!(v.k in idx))idx[v.k]=v;
+    Object.keys(v).forEach(function(key){var x;try{x=v[key];}catch(e){return;}if(x&&typeof x==="object")walk(x,d+1);});}catch(e){}}
+  src.forEach(function(v){walk(v,0);});
+  src.forEach(function(v){try{if(!v||typeof v!=="object"||Array.isArray(v)||isQ(v))return;var ks=Object.keys(v);if(ks.length<3)return;var hit=0;ks.forEach(function(k2){if(idx[k2]&&typeof v[k2]==="string")hit++;});if(hit===ks.length)ks.forEach(function(k2){if(!idx[k2].why)idx[k2].why=v[k2];});}catch(e){}});
+  return idx;}
+var NUDGE={mc:["Rule out the options you are sure are wrong, then reread the question.","\u0e15\u0e31\u0e14\u0e15\u0e31\u0e27\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e17\u0e35\u0e48\u0e41\u0e19\u0e48\u0e43\u0e08\u0e27\u0e48\u0e32\u0e1c\u0e34\u0e14\u0e2d\u0e2d\u0e01\u0e01\u0e48\u0e2d\u0e19 \u0e41\u0e25\u0e49\u0e27\u0e2d\u0e48\u0e32\u0e19\u0e42\u0e08\u0e17\u0e22\u0e4c\u0e2d\u0e35\u0e01\u0e04\u0e23\u0e31\u0e49\u0e07"],
+ num:["Write down what is given, choose the rule or formula from your notes, then calculate one step at a time. Check the units.","\u0e40\u0e02\u0e35\u0e22\u0e19\u0e2a\u0e34\u0e48\u0e07\u0e17\u0e35\u0e48\u0e42\u0e08\u0e17\u0e22\u0e4c\u0e43\u0e2b\u0e49\u0e21\u0e32 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e01\u0e0e\u0e2b\u0e23\u0e37\u0e2d\u0e2a\u0e39\u0e15\u0e23\u0e08\u0e32\u0e01\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01 \u0e41\u0e25\u0e49\u0e27\u0e04\u0e33\u0e19\u0e27\u0e13\u0e17\u0e35\u0e25\u0e30\u0e02\u0e31\u0e49\u0e19 \u0e41\u0e25\u0e30\u0e15\u0e23\u0e27\u0e08\u0e2b\u0e19\u0e48\u0e27\u0e22"],
+ txt:["Work it out on paper first, one base or letter at a time, then type your answer.","\u0e17\u0e33\u0e1a\u0e19\u0e01\u0e23\u0e30\u0e14\u0e32\u0e29\u0e01\u0e48\u0e2d\u0e19\u0e17\u0e35\u0e25\u0e30\u0e40\u0e1a\u0e2a\u0e2b\u0e23\u0e37\u0e2d\u0e17\u0e35\u0e25\u0e30\u0e15\u0e31\u0e27\u0e2d\u0e31\u0e01\u0e29\u0e23 \u0e41\u0e25\u0e49\u0e27\u0e08\u0e36\u0e07\u0e1e\u0e34\u0e21\u0e1e\u0e4c\u0e04\u0e33\u0e15\u0e2d\u0e1a"]};
+NUDGE.sel=NUDGE.mc;
+var TRYFIRST=["Try an answer and press Check first. Then the method opens.","\u0e25\u0e2d\u0e07\u0e15\u0e2d\u0e1a\u0e41\u0e25\u0e30\u0e01\u0e14\u0e15\u0e23\u0e27\u0e08\u0e01\u0e48\u0e2d\u0e19 \u0e41\u0e25\u0e49\u0e27\u0e27\u0e34\u0e18\u0e35\u0e04\u0e34\u0e14\u0e08\u0e30\u0e40\u0e1b\u0e34\u0e14\u0e43\u0e2b\u0e49\u0e14\u0e39"];
+function hbox(label,labelTh,en,th){return '<p><b>'+label+'<span class="thi"> \u00b7 '+labelTh+'</span></b> '+en+(th?'<span class="th2">'+th+'</span>':'')+'</p>';}
+function hintScan(){var fbs=document.querySelectorAll('.fb[id^="fb-"]:not([data-hs])');if(!fbs.length)return;var rebuilt=false;if(!HINTIDX)HINTIDX=buildHintIndex();
+  fbs.forEach(function(fb){fb.setAttribute("data-hs","1");var segs=fb.id.slice(3).split("-");function find(){for(var i=1;i<segs.length;i++){var c=HINTIDX[segs.slice(i).join("-")];if(c)return c;}return null;}var q=find();if(!q&&!rebuilt){HINTIDX=buildHintIndex();rebuilt=true;q=find();}if(!q)return;
+    var row=document.createElement("div");row.className="hintrow no-th";row._fb=fb;row.innerHTML='<button type="button" class="hintbtn">Hint<span class="thi"> \u00b7 \u0e04\u0e33\u0e43\u0e1a\u0e49</span></button><div class="hintbox" hidden></div>';
+    fb.parentNode.insertBefore(row,fb.nextSibling);var btn=row.firstChild,box=row.lastChild,step=0;
+    btn.addEventListener("click",function(){
+      if(step===0){var ty=NUDGE[q.t]?q.t:(q.o?"mc":"num"),en=q.hint||NUDGE[ty][0],th=q.hint?lookup(strip(q.hint)):NUDGE[ty][1];box.innerHTML=hbox("Hint 1","\u0e04\u0e33\u0e43\u0e1a\u0e49 1",en,th);box.hidden=false;step=1;btn.innerHTML='Show the method<span class="thi"> \u00b7 \u0e27\u0e34\u0e18\u0e35\u0e04\u0e34\u0e14</span>';return;}
+      if(step===1){if(!fb.classList.contains("show")){box.innerHTML=box.innerHTML.split("<p class=\"tf\">")[0]+'<p class="tf">'+TRYFIRST[0]+'<span class="th2">'+TRYFIRST[1]+'</span></p>';return;}
+        var w=q.why||"Ask your instructor to go through this one with you.";box.innerHTML=hbox("Method","\u0e27\u0e34\u0e18\u0e35\u0e04\u0e34\u0e14",w,q.why?lookup(strip(q.why)):null);step=2;btn.hidden=true;}
+    });});}
+function hintSync(){document.querySelectorAll(".hintrow").forEach(function(r){r.hidden=!!(r._fb&&r._fb.classList.contains("ok"));});}
+var STARTS=[["My results show\u2026 because\u2026","\u0e1c\u0e25\u0e02\u0e2d\u0e07\u0e09\u0e31\u0e19\u0e41\u0e2a\u0e14\u0e07\u0e27\u0e48\u0e32\u2026 \u0e40\u0e1e\u0e23\u0e32\u0e30\u2026"],
+ ["This happened because\u2026","\u0e2a\u0e34\u0e48\u0e07\u0e19\u0e35\u0e49\u0e40\u0e01\u0e34\u0e14\u0e02\u0e36\u0e49\u0e19\u0e40\u0e1e\u0e23\u0e32\u0e30\u2026"],
+ ["Compared with \u2026, \u2026 is higher/lower because\u2026","\u0e40\u0e21\u0e37\u0e48\u0e2d\u0e40\u0e17\u0e35\u0e22\u0e1a\u0e01\u0e31\u0e1a \u2026 \u2026 \u0e2a\u0e39\u0e07\u0e01\u0e27\u0e48\u0e32/\u0e15\u0e48\u0e33\u0e01\u0e27\u0e48\u0e32 \u0e40\u0e1e\u0e23\u0e32\u0e30\u2026"],
+ ["On a farm, this means\u2026","\u0e43\u0e19\u0e1f\u0e32\u0e23\u0e4c\u0e21 \u0e2a\u0e34\u0e48\u0e07\u0e19\u0e35\u0e49\u0e2b\u0e21\u0e32\u0e22\u0e04\u0e27\u0e32\u0e21\u0e27\u0e48\u0e32\u2026"],
+ ["One thing I would test next is\u2026","\u0e2a\u0e34\u0e48\u0e07\u0e17\u0e35\u0e48\u0e2d\u0e22\u0e32\u0e01\u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e15\u0e48\u0e2d\u0e44\u0e1b\u0e04\u0e37\u0e2d\u2026"]];
+var LINEMSG=["Hello! In simple words: \u2026 So on your farm, I suggest \u2026","\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35\u0e04\u0e23\u0e31\u0e1a/\u0e04\u0e48\u0e30 \u0e1e\u0e39\u0e14\u0e07\u0e48\u0e32\u0e22 \u0e46 \u0e04\u0e37\u0e2d \u2026 \u0e14\u0e31\u0e07\u0e19\u0e31\u0e49\u0e19\u0e43\u0e19\u0e1f\u0e32\u0e23\u0e4c\u0e21\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13 \u0e41\u0e19\u0e30\u0e19\u0e33\u0e43\u0e2b\u0e49 \u2026"];
+function insertAtCursor(ta,txt){var s=ta.selectionStart==null?ta.value.length:ta.selectionStart,e=ta.selectionEnd==null?s:ta.selectionEnd;var pre=ta.value.slice(0,s),post=ta.value.slice(e);var sep=pre&&!/\s$/.test(pre)?" ":"";ta.value=pre+sep+txt+post;var pos=(pre+sep+txt).length;try{ta.focus();ta.setSelectionRange(pos,pos);}catch(x){}ta.dispatchEvent(new Event("input",{bubbles:true}));}
+function chipRow(ta,idx,cls){var row=document.createElement("div");row.className="starters no-th "+cls;var lab=document.createElement("span");lab.className="stl";lab.textContent=idx===0?"Sentence starters:":"\u0e1b\u0e23\u0e30\u0e42\u0e22\u0e04\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e49\u0e19:";row.appendChild(lab);
+  STARTS.forEach(function(p){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=p[idx];b.addEventListener("click",function(){insertAtCursor(ta,p[idx]);});row.appendChild(b);});
+  var l=document.createElement("button");l.type="button";l.className="chip line";l.textContent=idx===0?"Write it as a LINE message to a farmer":"\u0e40\u0e02\u0e35\u0e22\u0e19\u0e40\u0e1b\u0e47\u0e19\u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21 LINE \u0e16\u0e36\u0e07\u0e40\u0e01\u0e29\u0e15\u0e23\u0e01\u0e23";l.addEventListener("click",function(){insertAtCursor(ta,LINEMSG[idx]);});row.appendChild(l);return row;}
+function starterScan(){document.querySelectorAll("section.step").forEach(function(sec){var ti=sec.getAttribute("data-title")||"";if(!/Explain|Reflect/i.test(ti))return;
+  sec.querySelectorAll("textarea:not([data-st])").forEach(function(ta){ta.setAttribute("data-st","1");var r1=chipRow(ta,0,""),r2=chipRow(ta,1,"thi");ta.parentNode.insertBefore(r1,ta.nextSibling);ta.parentNode.insertBefore(r2,r1.nextSibling);});});}
+function progressSync(){var nav=document.getElementById("steps");if(!nav)return;var btns=[].slice.call(nav.querySelectorAll("button"));if(btns.length<4)return;var parts=btns.slice(1,-1);
+  function isOpt(b){var e=document.getElementById("s-"+b.dataset.step);return !!(e&&e.hasAttribute("data-opt"));}
+  var core=parts.filter(function(b){return !isOpt(b);});
+  var prog=document.getElementById("prog");if(!prog){prog=document.createElement("div");prog.id="prog";prog.className="prog no-th";prog.setAttribute("aria-live","polite");nav.parentNode.insertBefore(prog,nav.nextSibling);}
+  var curB=null;parts.forEach(function(b){if(b.getAttribute("aria-current")==="step")curB=b;});prog.hidden=!curB;if(!curB)return;
+  var ci=core.indexOf(curB);
+  var seg="";core.forEach(function(b,i){seg+='<i class="'+(i===ci?"cur":(b.classList.contains("done")?"done":""))+'"></i>';});
+  var h=(ci<0?'<span class="ptxt">Optional part, not counted in the progress bar<span class="thi"> \u00b7 \u0e2a\u0e48\u0e27\u0e19\u0e44\u0e21\u0e48\u0e1a\u0e31\u0e07\u0e04\u0e31\u0e1a \u0e44\u0e21\u0e48\u0e19\u0e31\u0e1a\u0e43\u0e19\u0e41\u0e16\u0e1a\u0e04\u0e27\u0e32\u0e21\u0e04\u0e37\u0e1a\u0e2b\u0e19\u0e49\u0e32</span></span>'
+    :'<span class="ptxt">Core part '+(ci+1)+' of '+core.length+'<span class="thi"> \u00b7 \u0e2a\u0e48\u0e27\u0e19\u0e2b\u0e25\u0e31\u0e01\u0e17\u0e35\u0e48 '+(ci+1)+' \u0e08\u0e32\u0e01 '+core.length+'</span></span>')+'<span class="pbar">'+seg+'</span>';
+  if(prog.getAttribute("data-s")!==h){prog.innerHTML=h;prog.setAttribute("data-s",h);}}
+function partSetup(){var tt={},oo={};document.querySelectorAll("#s-start table tr").forEach(function(tr){var c=tr.querySelectorAll("td");if(c.length<3)return;var L=c[0].textContent.trim();var m=c[2].textContent.match(/(\d+)\s*min/);if(/^[A-F]$/.test(L)){if(m)tt[L]=m[1];else if(/optional/i.test(c[2].textContent))oo[L]=1;}});
+  document.querySelectorAll("section.step[data-title]").forEach(function(sec){if(sec.hasAttribute("data-pp"))return;var m=(sec.getAttribute("data-title")||"").match(/^([A-F]) \u00b7/);if(!m)return;sec.setAttribute("data-pp","1");var h2=sec.querySelector("h2");if(!h2)return;var ins=h2,t=tt[m[1]];
+    if(t){var p=document.createElement("p");p.className="ptime no-th";p.innerHTML='Suggested time: about '+t+' min<span class="thi"> \u00b7 \u0e40\u0e27\u0e25\u0e32\u0e17\u0e35\u0e48\u0e41\u0e19\u0e30\u0e19\u0e33 \u0e1b\u0e23\u0e30\u0e21\u0e32\u0e13 '+t+' \u0e19\u0e32\u0e17\u0e35</span>';h2.parentNode.insertBefore(p,h2.nextSibling);ins=p;}
+    else if(oo[m[1]]){var p2=document.createElement("p");p2.className="ptime no-th";p2.innerHTML='Optional: not part of the 90-minute core<span class="thi"> \u00b7 \u0e44\u0e21\u0e48\u0e1a\u0e31\u0e07\u0e04\u0e31\u0e1a \u0e44\u0e21\u0e48\u0e2d\u0e22\u0e39\u0e48\u0e43\u0e19\u0e40\u0e2a\u0e49\u0e19\u0e17\u0e32\u0e07\u0e2b\u0e25\u0e31\u0e01 90 \u0e19\u0e32\u0e17\u0e35</span>';h2.parentNode.insertBefore(p2,h2.nextSibling);ins=p2;}
+    var d=document.createElement("div");d.className="partdone no-th";d.hidden=true;d.innerHTML='\u2713 Part complete: every question is correct<span class="thi"> \u00b7 \u0e17\u0e33\u0e04\u0e23\u0e1a\u0e41\u0e25\u0e49\u0e27 \u0e15\u0e2d\u0e1a\u0e16\u0e39\u0e01\u0e17\u0e38\u0e01\u0e02\u0e49\u0e2d\u0e43\u0e19\u0e2a\u0e48\u0e27\u0e19\u0e19\u0e35\u0e49</span>';ins.parentNode.insertBefore(d,ins.nextSibling);});}
+function partSync(){document.querySelectorAll("section.step[data-pp]").forEach(function(sec){var b=sec.querySelector(".partdone");if(!b)return;var rows=[].filter.call(sec.querySelectorAll(".hintrow"),function(r){return !r.closest(".cur");});var done=rows.length>0;rows.forEach(function(r){if(!(r._fb&&r._fb.classList.contains("ok")))done=false;});b.hidden=!done;});}
+var progWired=false;
+function progressAll(){partSetup();partSync();progressSync();if(!progWired){progWired=true;["click","change","input"].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(function(){partSync();progressSync();},40);});});}}
+var THRE=/\s*\u00b7\s*[^\u00b7]*[\u0E00-\u0E7F][^\u00b7]*$/;
+function wrapInline(){var root=document.querySelector("main");if(!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),list=[],n;
+  while((n=w.nextNode())){var v=n.nodeValue;if(v.indexOf("\u00b7")<0||!/[\u0E00-\u0E7F]/.test(v))continue;var p=n.parentNode;if(!p||!p.closest||p.closest("script,style,textarea,option,svg,.th2,.th,.thi,.no-th,.aln,.mrna,.seq,#steps"))continue;list.push(n);}
+  list.forEach(function(n){var v=n.nodeValue,m=v.match(THRE);if(!m)return;var sp=document.createElement("span");sp.className="thi";sp.textContent=m[0];n.nodeValue=v.slice(0,v.length-m[0].length);n.parentNode.insertBefore(sp,n.nextSibling);});}
+
+var RULES = [
+  [/^(\d+) min$/, "$1 นาที"], [/^(\d+) \/ (\d+) correct, not in the score$/, "$1 / $2 ถูก ไม่รวมในคะแนน"], [/^Check Part ([A-F])$/, "ตรวจส่วน $1"], [/^Next: Part ([A-F])$/, "ถัดไป: ส่วน $1"], [/^Start Part ([A-F])$/, "เริ่มส่วน $1"],
+  [/^Score: (.+)$/, "คะแนน: $1"], [/^Breed generation (\d+)$/, "ผสมพันธุ์รุ่นที่ $1"], [/^Flagged: (\d+) of (\d+)$/, "ทำเครื่องหมายแล้ว: $1 จาก $2"],
+  [/^Load exactly (\d+) tubes\.$/, "ใส่ให้ครบ $1 หลอด"], [/^Mistakes found: (\d+) of (\d+)\..*$/, "พบที่ผิด $1 จาก $2 ตำแหน่ง เทียบแต่ละเบสกับเบสคู่บนแม่แบบ"],
+  [/^(\d+) of (\d+) boxes correct \((\d+) of (\d+) chromosomes placed\)\..*$/, "ถูก $1 จาก $2 ช่อง (วางแล้ว $3 จาก $4 แท่ง) นับโครโมโซมใหม่ก่อนบันทึก 2n และเลือกเพศของสัตว์"],
+  [/^(\d+) of (\d+) boxes correct\. Count the microchromosomes.*$/, "ถูก $1 จาก $2 ช่อง นับไมโครโครโมโซมใหม่ (ทำเครื่องหมายทีละจุด) 2n = โครโมโซมในคาริโอแกรมรวมไมโครโครโมโซม และเลือกเพศของนก"],
+  [/^Microchromosomes marked: (\d+)$/, "ทำเครื่องหมายไมโครโครโมโซมแล้ว: $1"], [/^Gel (\d+)$/, "เจล $1"], [/^Run (\d+)$/, "ครั้งที่ $1"], [/^Copied$/, "คัดลอกแล้ว"], [/^Tap again to (.+)$/, "แตะอีกครั้งเพื่อยืนยัน"],
+  [/^Part ([A-F]) · (.+)$/, function(m){ var r = look(m[2]); return "ส่วน " + m[1] + (r ? " · " + r : ""); }],
+  [/^Created (.+)$/, "สร้างเมื่อ $1"],
+  [/^Optional: (\d+) \/ (\d+)$/, "ไม่บังคับ: $1 / $2"],
+  [/^(\d+) \/ (\d+) \(optional, not graded\)$/, "$1 / $2 (ไม่บังคับ ไม่คิดคะแนน)"],
+  [/^Mean change over your runs: (.*)$/, "ค่าเฉลี่ยการเปลี่ยนแปลงจากการรันของคุณ: $1"],
+  [/^should add to (\d+)$/, "ต้องรวมกันได้ $1"],
+  [/^(\d+) \/ (\d+) · runs recorded (\d+) \/ (\d+)$/, "$1 / $2 · บันทึกการรันแล้ว $3 / $4"],
+  [/^C Pop_Size (\d+), Init (.+)$/, "C ขนาดประชากร (Pop_Size) $1, ค่าเริ่มต้น (Init) $2"],
+  [/^fixed (\d+), lost (\d+), mean fix\. time (.+)$/, "คงที่ $1, สูญหาย $2, เวลาเฉลี่ยจนคงที่ $3"],
+  [/^After (\d+) gen\.$/, "หลัง $1 รุ่น"],
+  [/^Run (\d+)$/, "ครั้งที่ $1"],
+  [/^Vials fixed at (.+)$/, "หลอดที่ค่าคงที่ที่ $1"],
+  [/^Vials lost \((.+)\)$/, "หลอดที่สูญหาย ($1)"],
+  [/^fixed (.*), lost (.*), mean fix\. time (.*)$/, "ถึงค่าคงที่ $1, สูญหาย $2, เวลาเฉลี่ยจนคงที่ $3"],
+  /*PFX*/[/^[\s\S]{30,}$/, function(m){ var s = m[0], best = null; for (var k in TH){ if (k.length >= 30 && k.length < s.length && s.indexOf(k) === 0 && (!best || k.length > best.length)) best = k; } return best ? TH[best] : null; }]
+];
+function norm(s){ return String(s).replace(/\s+/g, " ").trim(); }
+function look(s){ if (Object.prototype.hasOwnProperty.call(TH, s)) return TH[s]; return null; }
+function lookup(s){ var r = look(s); if (r) return r; for (var i = 0; i < RULES.length; i++){ var m = s.match(RULES[i][0]); if (m) return typeof RULES[i][1] === "function" ? RULES[i][1](m) : s.replace(RULES[i][0], RULES[i][1]); } return null; }
+function fbThai(s){
+  var m = s.match(/^(Correct\.|Correct:|Not yet\.|Not quite\.)\s*(.*)$/);
+  if (!m) return lookup(s);
+  var pre = /^Correct/.test(m[1]) ? "ถูกต้อง" : "ยังไม่ถูก";
+  var rest = m[2] ? lookup(norm(m[2].replace(/^Answer: .*?\.\s*/, ""))) : null;
+  return pre + (rest ? " " + rest : "");
+}
+function baseText(el){ var t = ""; el.childNodes.forEach(function(n){ if (n.nodeType === 1 && n.classList && (n.classList.contains("th2") || n.classList.contains("badge") || n.classList.contains("ddh") || n.classList.contains("ddb"))) return; t += n.textContent; }); return norm(t); }
+var SEL = ".bkout, label:not(.field):not(.chk), h1, h2, summary, .score, .who, h3, p, li, label.field, th, td, .opts label span, .chk span, button, option, .key span, .legend span, .tag, .fb, .ddt, .mtn, .mtf";
+var SKIP = "#steps, .no-th, .aln, .mrna, .seq, svg, .copybox";
+function apply(){
+  document.querySelectorAll(SEL).forEach(function(el){
+    if ((el.closest(SKIP) && !el.closest(".bkout")) || el.classList.contains("dditem")) return;
+    if (el.classList.contains("fb") && el.querySelector("p, div, table")){
+      var own = norm(Array.prototype.filter.call(el.childNodes, function(n){ return n.nodeType === 3; }).map(function(n){ return n.nodeValue; }).join(""));
+      if (!own || /[\u0E00-\u0E7F]/.test(own)) return;
+      var oldO = el.querySelector(":scope > .th2.own");
+      if (el.getAttribute("data-thk") === own && oldO) return;
+      el.setAttribute("data-thk", own);
+      if (oldO) oldO.remove();
+      var thO = fbThai(own); if (!thO) return;
+      var spO = document.createElement("span"); spO.className = "th2 own"; spO.textContent = thO;
+      el.insertBefore(spO, el.querySelector(":scope > p, :scope > div, :scope > table")); return;
+    }
+    if (el.querySelector("p, li, div, table, h3, ul, ol, select, textarea") || (el.tagName !== "LABEL" && el.querySelector("input"))) return;
+    var key = baseText(el); if (!key) return;
+    if (el.getAttribute("data-thk") === key && (el.tagName === "OPTION" || el.querySelector(":scope > .th2"))) return;
+    el.setAttribute("data-thk", key);
+    if (/[\u0E00-\u0E7F]/.test(key) && el.tagName !== "BUTTON") return;
+    var th = el.classList.contains("fb") ? fbThai(key) : lookup(key);
+    var old = el.querySelector(":scope > .th2"); if (old) old.remove();
+    if (!th) return;
+    if (el.tagName === "OPTION"){ el.setAttribute("data-en", key); el.setAttribute("data-th", th); el.textContent = LANG === "en" ? key : key + " · " + th; el.setAttribute("data-thk", el.textContent); return; }
+    var sp = document.createElement("span"); sp.className = "th2" + (el.tagName === "BUTTON" || el.classList.contains("score") || el.classList.contains("who") || el.classList.contains("mtn") || el.classList.contains("mtf") ? " inl" : ""); sp.textContent = th; el.appendChild(sp);
+  });
+  wrapInline();
+  wrapParen();
+  hintScan();
+  hintSync();
+  starterScan();
+  progressAll();
+}
+var pend = false;
+function schedule(){ if (pend) return; pend = true; (window.requestAnimationFrame || setTimeout)(function(){ pend = false; apply(); }); }
+if (window.MutationObserver) new MutationObserver(function(muts){ for (var i = 0; i < muts.length; i++){ var t = muts[i].target; if (t && t.classList && t.classList.contains("th2")) continue; schedule(); return; } }).observe(document.body, {childList:true, subtree:true, characterData:true});
+buildSwitch();
+setLang(LANG);
+apply();
+window.__thApply = apply;
+window.__setLang = setLang;
+})();
+</script><!--/BIL-JS-->
+</body>
+</html>
