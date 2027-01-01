@@ -310,6 +310,7 @@ input.fromgame{background:var(--ok-soft);border-color:var(--ok)}
 .fibbar a{color:var(--brand);font-weight:700;font-size:14px}
 .fibov iframe{flex:1;width:100%;border:0;background:#f6f1e4}
 body.fibopen{overflow:hidden}
+@media (max-width:600px){.fibbar .fibt{display:none}.fibbar{flex-wrap:nowrap;gap:8px}.fibbar .thi{display:none}.fibbar a{margin-left:auto}.fibbar .btn{padding:7px 12px}}
 </style>
 <script>
 /* Flock in Balance bridge. The game (/flock-in-balance/) and this worksheet are on the same site,
@@ -448,7 +449,7 @@ function buildQs(part, host, list){
   list.forEach(function(q){
     var hh = h; h = "";
     h += "<div class='q'>";
-    if (q.t === "mc"){ h += "<p>" + q.n + ". " + q.q + "</p><div class='opts'>"; q.o.forEach(function(o, j){ h += "<label><input type='radio' name='" + part + "-" + q.k + "' value='" + j + "'> <span>" + o + "</span></label>"; }); h += "</div>"; }
+    if (q.t === "mc"){ h += "<p>" + q.n + ". " + q.q + "</p><div class='opts'>"; q.o.forEach(function(o, j){ h += "<label class='chk'><input type='radio' name='" + part + "-" + q.k + "' value='" + j + "'> <span>" + o + "</span></label>"; }); h += "</div>"; }
     else h += "<label class='field' for='" + part + "-" + q.k + "'>" + q.n + ". " + q.q + "</label><input type='text' id='" + part + "-" + q.k + "' inputmode='decimal' style='max-width:160px'>";
     h += "<div class='fb' id='fb-" + part + "-" + q.k + "'></div></div>";
     if (q.opt && $(host + "-opt")){ ho += h; h = hh; } else h = hh + h;
