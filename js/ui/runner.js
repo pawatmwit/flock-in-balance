@@ -1,4 +1,6 @@
 // Runs one mission, one step at a time.
+import { deeper, gainPerGeneration } from '../quant/qdeeper.js';
+import { drawInto } from './datacard.js';
 import { h, clear, $, plain, sleep, announce } from './dom.js';
 import { t, T, both } from '../strings.js';
 import { state, save, seedCode, missionRecord, missionPoints } from './store.js';
@@ -337,6 +339,35 @@ async function runStep(s) {
   render();
 }
 
+// "Go deeper": closed at first, no points, not recorded
+function deeperParts(me) {
+  const list = deeper[me.mission.id];
+  if (!list) return [];
+  me.deep ||= {};
+  return [h('h3', {}, t('deeper')), h('p', { class: 'small' }, t('deeperNote')), ...list.map((d, i) => {
+    const s = (me.deep[i] ||= { open: false, done: false, busy: false, r: 0.45, L: 1 });
+    const body = [html(d.text)];
+    if (d.calc) {
+      const out = h('p', { role: 'status' });
+      const say = () => { const g = gainPerGeneration(s.r); out.textContent = t('dOut', { g: stats.fmt(g, 1), y: stats.fmt(g / s.L, 1) }); };
+      const sl = (key, label, min, max, step, d2) => { const o = h('output', {}, stats.fmt(s[key], d2)); return h('div', { class: 'ctl' }, h('label', { for: 'd-' + key }, h('span', {}, label), o),
+        h('input', { type: 'range', id: 'd-' + key, min, max, step, value: s[key], oninput: ev => { s[key] = +ev.target.value; o.textContent = stats.fmt(s[key], d2); say(); } })); };
+      say();
+      body.push(sl('r', t('dAcc'), 0.1, 0.95, 0.05, 2), sl('L', t('dL'), 0.5, 7, 0.5, 1), out);
+    }
+    if (d.button) body.push(h('div', { class: 'row' }, h('button', { class: 'btn small', id: 'b-deep-' + i, disabled: s.busy, html: `<span>${T(d.button)}</span>`, onclick: async () => {
+      s.busy = true; render();
+      try { await d.do(me.ctx, api(me)); } catch (e) { console.error('deeper', e); }
+      s.busy = false; s.done = true;
+      if (me === run) render();
+    } })));
+    if (s.done && !s.busy) body.push(html(d.after(me.ctx)));
+    const chart = s.done && d.see && innerWidth < 900 ? h('div') : null;
+    if (chart) { body.push(chart); requestAnimationFrame(() => { if (chart.isConnected) drawInto(chart, d.see, true); }); }
+    return h('details', { class: 'group deeper', open: s.open, ontoggle: ev => { s.open = ev.currentTarget.open; } }, h('summary', {}, h('span', { class: 'name', html: T(d.title) })), h('div', {}, ...body));
+  })];
+}
+
 function finish() {
   const me = run;
   me.over = true; me.idx = me.view = me.mission.steps.length;
@@ -430,6 +461,7 @@ export function render() {
     const next = me.ui.missions[number % me.ui.missions.length];
     panel.append(...head, h('h3', {}, t('whyTitle')), html(value(mission.why, me.ctx)),
       me.ui.more?.[mission.id] ? h('details', { class: 'group' }, h('summary', {}, h('span', { class: 'name' }, t('readMore'))), html(me.ui.more[mission.id])) : null,
+      ...deeperParts(me),
       h('h3', {}, t('takeaway')), h('div', { class: 'takeaway', html: T(value(mission.takeaway, me.ctx)) }),
       h('p', {}, `${t('score')}: ${missionPoints(mission.id)} / ${maxPoints(mission)}`),
       h('div', { class: 'row' }, h('button', { class: 'btn main', onclick: () => me.ui.open(next) }, t('nextMission')),

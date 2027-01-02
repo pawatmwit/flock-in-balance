@@ -11,6 +11,8 @@ export const q = {
   flock: null,       // the flock on the dish
   lines: [],         // [{ flock, key }] lines run beside it from the same founders (drawn in the Response view)
   rank: 'phenotype', // what the birds line up by: phenotype | gebv
+  pair: null,        // a second flock shown in the yard together with the main one (heavy and light lines)
+  label: null,       // name of the main flock in the Response graph, {en, th}
   hand: new Set(),   // ids kept by hand in the lab
   chick: 0,          // index of the breed's chick model in the scene
   ready: false,
@@ -56,8 +58,12 @@ function bins(flock) {
     const nb = 2 * P.loci + 1;
     return { nb, bin: v => Math.round((v - lo) / step) };
   }
-  const w = (q.rank === 'gebv' ? Math.sqrt(flock.VA0) : P.sd) * 0.5;
+  const w = (q.rank === 'gebv' ? Math.sqrt(flock.VA0) * P.acc : P.sd) * 0.5;
   const m = vals.reduce((s, x) => s + x, 0) / vals.length;
+  if (q.pair && q.pair !== flock) { // two lines in one yard: whole SD classes around the founders' mean
+    const W = 0.75 * P.sd, n2 = 15, lo2 = P.mean - (n2 / 2) * W;
+    return { nb: n2, bin: v => Math.max(0, Math.min(n2 - 1, Math.floor((v - lo2) / W))) };
+  }
   const nb = 13, lo = (Math.round(m / w) - 6) * w; // edges on multiples of w, as in the Flock card
   return { nb, bin: v => Math.max(0, Math.min(nb - 1, Math.floor((v - lo) / w))) };
 }
@@ -65,9 +71,9 @@ function bins(flock) {
 // the scene's picture of each bird, kept as the same object for the same bird
 export function sceneBirds(flock = q.flock) {
   const { nb, bin } = bins(flock);
-  const anyKept = flock.birds.some(b => b.kept);
   const P = flock.params, m0 = flock.history[0].meanP;
-  return flock.birds.map(b => {
+  const all = [flock, q.pair].filter(Boolean);
+  return all.flatMap(one => { const anyKept = one.birds.some(b => b.kept); return one.birds.map(b => {
     let d = data.get(b.id);
     if (!d) { d = { id: b.id, sex: b.sex, g: 0, a: [0, 0], kind: BREED, q: b }; data.set(b.id, d); }
     d.chick = q.chick;
@@ -78,10 +84,10 @@ export function sceneBirds(flock = q.flock) {
     // a heavier bird is drawn bigger (about 11 % per SD), so the flock visibly grows under selection
     d.size = P.trait === 'weight' && b.P !== null ? Math.max(0.72, Math.min(1.5, 1 + 0.9 * (b.P - m0) / m0)) : 1;
     return d;
-  });
+  }); });
 }
 function forgetOld() {
-  const alive = new Set(q.flock.birds.map(b => b.id));
+  const alive = new Set([...q.flock.birds, ...(q.pair?.birds || [])].map(b => b.id));
   for (const id of data.keys()) if (!alive.has(id)) data.delete(id);
 }
 
@@ -94,7 +100,7 @@ export function redraw() {
 
 export async function useQFlock(flock) {
   app.epoch++;
-  q.flock = flock; q.lines = []; q.hand = new Set();
+  q.flock = flock; q.lines = []; q.pair = null; q.label = null; q.hand = new Set();
   app.flock = flock; app.busy = 0;
   await breed();
   data.clear();
@@ -121,20 +127,24 @@ export function setRank(rank) {
 export function selectParents(method, quiet) {
   const f = q.flock;
   f.select(method, method === 'hand' ? q.hand : null);
+  q.pair?.select(q.pair.params.method);
   if (!quiet) play('pop', 0, 0.25);
   redraw();
   return f.keep;
 }
 
 // a line beside the main one from the same founders, selected its own way
-export function addLine(key, method, seed) {
+// opts: dir -1 keeps the lowest birds, label and color for the graph, pair true shows the line in the yard too
+export function addLine(key, method, seed, opts = {}) {
   const f = q.flock;
-  const line = { key, flock: twin(f, method, seed) };
+  const line = { key, flock: twin(f, method, seed), label: opts.label, color: opts.color };
+  if (opts.dir) line.flock.params.dir = opts.dir;
   q.lines.push(line);
+  if (opts.pair) { q.pair = line.flock; stage.setBirds(sceneBirds()); stage.formation(app.formation, {}); }
   changed();
   return line;
 }
-export function clearLines() { q.lines = []; changed(); }
+export function clearLines() { q.lines = []; q.pair = null; changed(); }
 
 // Hatch n generations. Each generation the parents are chosen by `method` unless they are kept already.
 export async function hatch(n = 1, speed, method) {
@@ -148,14 +158,14 @@ export async function hatch(n = 1, speed, method) {
         selectParents(method || f.params.method, speed === 'jump');
         if (speed === 'full') { await sleep(700); if (epoch !== app.epoch) break; }
       }
-      for (const line of q.lines) { if (line.flock.gen === f.gen) { line.flock.select(line.flock.params.method); line.flock.step(); } }
+      for (const line of q.lines) { if (line.flock.gen === f.gen) { if (!line.flock.keep.m.length) line.flock.select(line.flock.params.method); line.flock.step(); } }
       f.step();
       q.hand = new Set();
       if (speed === 'full') { play('straw'); play('crack', 1.4); play('peep', 1.9); play('peep', 2.3); play('hen', 3.4); }
       else if (speed === 'quick') play('peep', 0, 0.2);
       else if (i % 3 === 0) play('tick', 0, 0.15);
       forgetOld();
-      await stage.generation(sceneBirds(), { total: f.birds.length, speed });
+      await stage.generation(sceneBirds(), { total: f.birds.length + (q.pair?.birds.length || 0), speed });
       if (epoch !== app.epoch) break;
       if (app.formation === 'line') stage.scene?.refresh?.();
       changed();
@@ -169,7 +179,7 @@ export async function hatch(n = 1, speed, method) {
 // settings that keep the flock (h2 by a change of environment, how many parents, method, accuracy)
 export function setParams(partial) {
   q.flock.set(partial);
-  for (const l of q.lines) l.flock.set({ ...partial, method: l.flock.params.method });
+  for (const l of q.lines) l.flock.set({ ...partial, method: l.flock.params.method, dir: l.flock.params.dir });
   redraw();
 }
 

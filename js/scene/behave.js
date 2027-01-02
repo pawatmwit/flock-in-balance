@@ -7,7 +7,7 @@ export const HEIGHT = { f: 0.55, m: 0.66 };
 
 // props at the back of the dish that a wandering bird walks round
 export const OBSTACLES = [
-  { x: -2.6, z: -2.5, r: 0.75 }, { x: 2.5, z: -2.25, r: 0.5 }, { x: 0.2, z: -3.25, r: 0.4 },
+  { x: -2.6, z: -2.5, r: 0.75 }, { x: 2.62, z: -2.08, r: 0.72 }, { x: 3.2, z: -1.16, r: 0.58 }, { x: 1.78, z: -2.78, r: 0.52 }, { x: 0.2, z: -3.25, r: 0.4 },
 ];
 
 export function makeBird(data, random) {
@@ -27,6 +27,22 @@ export function walkTo(b, place, duration, delay = 0) {
     return;
   }
   b.path = { x0: b.x, z0: b.z, x1: place.x, z1: place.z, h: place.h, t: -delay, dur: d < 0.04 ? 0.3 : duration };
+}
+
+// along several points at an even pace, slowing down at the end (new birds over the bridge)
+export function walkRoute(b, points, h, duration, delay = 0) {
+  const end = points[points.length - 1], at = [0];
+  for (let i = 1; i < points.length; i++) at.push(at[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z));
+  b.x = points[0].x; b.z = points[0].z; b.heading = Math.atan2(points[1].x - points[0].x, points[1].z - points[0].z);
+  b.home = { x: end.x, z: end.z, h };
+  b.path = { x0: b.x, z0: b.z, x1: end.x, z1: end.z, h, t: -delay, dur: duration, pts: points, at };
+}
+function along(q, e) {
+  const d = e * q.at[q.at.length - 1];
+  let i = 1;
+  while (i < q.at.length - 1 && q.at[i] < d) i++;
+  const k = clamp((d - q.at[i - 1]) / Math.max(1e-6, q.at[i] - q.at[i - 1]), 0, 1), a = q.pts[i - 1], c = q.pts[i];
+  return { x: a.x + (c.x - a.x) * k, z: a.z + (c.z - a.z) * k, way: Math.atan2(c.x - a.x, c.z - a.z) };
 }
 
 function settle(p, k) {
@@ -60,12 +76,13 @@ export function behave(b, dt, world) {
     const q = b.path;
     q.t += dt;
     if (q.t > 0) {
-      const u = clamp(q.t / q.dur, 0, 1), e = ease(u);
-      const nx = q.x0 + (q.x1 - q.x0) * e, nz = q.z0 + (q.z1 - q.z0) * e;
+      const u = clamp(q.t / q.dur, 0, 1), e = q.pts ? (u < 0.8 ? u / 0.9 : 1 - ((1 - u) ** 2) / 0.36) : ease(u);
+      const on = q.pts && along(q, e);
+      const nx = on ? on.x : q.x0 + (q.x1 - q.x0) * e, nz = on ? on.z : q.z0 + (q.z1 - q.z0) * e;
       const dist = Math.hypot(nx - b.x, nz - b.z);
       const len = Math.hypot(q.x1 - q.x0, q.z1 - q.z0);
       if (len > 0.12) {
-        const want = u < 0.78 ? Math.atan2(q.x1 - q.x0, q.z1 - q.z0) : q.h;
+        const want = u < (on ? 0.93 : 0.78) ? (on ? on.way : Math.atan2(q.x1 - q.x0, q.z1 - q.z0)) : q.h;
         b.heading += wrap(want - b.heading) * (1 - Math.exp(-dt * 12));
         gait(b, dist, dt);
       } else {

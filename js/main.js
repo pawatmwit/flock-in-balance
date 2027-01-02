@@ -8,6 +8,9 @@ import { stage } from './ui/stage.js';
 import { buildDataCard, drawData, setTab, foldData, tabsNow } from './ui/datacard.js';
 import './quant/qstrings.js';
 import { q, setQFormation, toggleHand } from './quant/qapp.js';
+import './quant/qextras-strings.js';
+import { startShow, stopShow, renderShow, drawShowChart, presetShow, currentShow } from './quant/qshows.js';
+import { startGame, stopGame, renderGame, presetGame, currentGame } from './quant/qgame.js';
 import { startQLab, stopQLab, renderQLab, qlabStep, presetQLab } from './quant/qlab.js';
 import { num, unitOf } from './quant/qcharts.js';
 import * as runner from './ui/runner.js';
@@ -105,6 +108,8 @@ const go = {
   list: () => show('list'),
   lab: () => show('lab'),
   qlab: () => show('qlab'),
+  shows: id => { if (id) presetShow(id); show('show'); },
+  game: () => show('game'),
   result: () => show('result'),
   about: () => show('about'),
   five: () => show('five'),
@@ -113,13 +118,14 @@ const go = {
 };
 function back() {
   play('paper', 0, .25);
-  show(app.mode === 'mission' ? 'list' : 'cover');
+  show(['mission', 'show', 'game'].includes(app.mode) ? 'list' : 'cover');
 }
 async function show(mode) {
-  closePop(); closeBird(); runner.stopMission(); stopLab(); stopQLab();
+  closePop(); closeBird(); runner.stopMission(); stopLab(); stopQLab(); stopShow(); stopGame();
   app.epoch++; app.busy = 0; app.peek = false;
-  app.mode = mode;
-  app.quant = mode === 'qlab' || (mode === 'mission' && mission?.kind === 'quant');
+  app.mode = mode; app.sheet = 'main';
+  stage.bridge(false);
+  app.quant = ['qlab', 'show', 'game'].includes(mode) || (mode === 'mission' && mission?.kind === 'quant');
   if (app.quant && !['dist', 'resp', 'po'].includes(app.tab)) app.tab = 'dist';
   if (!app.quant && !['square', 'graph', 'test', 'fne'].includes(app.tab)) app.tab = 'square';
   render(true);
@@ -134,6 +140,12 @@ async function show(mode) {
   } else if (mode === 'qlab') {
     await ready;
     await startQLab();
+  } else if (mode === 'show') {
+    await ready;
+    if (app.mode === mode) await startShow();
+  } else if (mode === 'game') {
+    await ready;
+    if (app.mode === mode) await startGame();
   } else if (mode === 'list' || mode === 'about' || mode === 'five' || mode === 'result') {
     await ready;
     if (app.mode !== mode) return;
@@ -158,7 +170,7 @@ async function coverFlock() {
   stage.formation('free', {});
 }
 
-const isPlay = () => app.mode === 'mission' || app.mode === 'lab' || app.mode === 'qlab';
+const isPlay = () => app.mode === 'mission' || app.mode === 'lab' || app.mode === 'qlab' || app.mode === 'show' || app.mode === 'game';
 const isPage = () => ['list', 'about', 'five', 'result', 'who'].includes(app.mode);
 
 function renderCover() {
@@ -171,7 +183,8 @@ function renderCover() {
   clear($('#cover-buttons')).append(h('button', { class: 'btn main', onclick: () => show('list') }, t('missions')),
     h('button', { class: 'btn', onclick: () => show('lab') }, t('freeLab')),
     h('button', { class: 'btn', id: 'b-qlab', onclick: () => show('qlab') }, t('qLab')));
-  clear($('#cover-links')).append(h('button', { class: 'link', onclick: () => show('about') }, t('about')),
+  clear($('#cover-links')).append(h('button', { class: 'link', id: 'b-game', onclick: go.game }, t('game')), h('button', { class: 'link', id: 'b-shows', onclick: () => go.shows() }, t('shows')),
+    h('button', { class: 'link', onclick: () => show('about') }, t('about')),
     h('button', { class: 'link', 'aria-label': t('langLabel'), onclick: switchLang }, t('otherLang')));
 }
 
@@ -204,7 +217,7 @@ function render(full) {
     buildToolbar();
     markTabs();
     drawData();
-    if (full) { if (app.mode === 'lab') renderLab(); else if (app.mode === 'qlab') renderQLab(); else runner.render(); }
+    if (full) { if (app.mode === 'lab') renderLab(); else if (app.mode === 'qlab') renderQLab(); else if (app.mode === 'show') renderShow(); else if (app.mode === 'game') renderGame(); else runner.render(); }
   }
   drawShown();
 }
@@ -212,7 +225,7 @@ function render(full) {
 function buildTabs() {
   clear($('#sheettabs')).append(...['main', ...tabsNow()].map(k => h('button', { role: 'tab', 'data-sheet': k,
     onclick: () => { app.sheet = k; if (k !== 'main') app.tab = k; play('tick', 0, .2); render(); } },
-    k === 'main' ? t(app.mode === 'lab' || app.mode === 'qlab' ? 'controls' : 'mission') : t(k))));
+    k === 'main' ? t(app.mode === 'show' ? 'showWord' : app.mode === 'lab' || app.mode === 'qlab' || app.mode === 'game' ? 'controls' : 'mission') : t(k))));
 }
 function markTabs() {
   for (const b of $('#sheettabs').children) b.setAttribute('aria-selected', b.dataset.sheet === app.sheet);
@@ -222,7 +235,7 @@ function markTabs() {
 const shownNote = h('div', { id: 'shown', class: 'small', style: 'position:fixed;z-index:5;pointer-events:none;background:var(--paper);border-radius:12px;padding:1px 10px' });
 document.body.append(shownNote);
 function drawShown() {
-  const total = app.flock?.birds.length || 0, shown = stage.shown(total);
+  const total = (app.flock?.birds.length || 0) + (app.quant && q.pair ? q.pair.birds.length : 0), shown = stage.shown(total);
   shownNote.hidden = !isPlay() || (!app.flock.gen && shown === total) || app.mask.has('counts');
   if (shownNote.hidden) return;
   const text = shown < total ? t('shown', { shown, total }) : '';
@@ -270,8 +283,10 @@ app.onSheet = () => { render(); $('#panel .btn.main:not(:disabled)')?.focus({ pr
 app.onChange = () => {
   if (!isPlay()) return;
   if (!app.quant && app.mask.has('p') && app.formation === 'square') { app.formation = 'free'; stage.formation('free', {}); }
+  stage.bridge(!app.quant && app.flock.params.m > 0 && app.flock.params.mating !== 'family');
   buildToolbar();
   drawData();
+  if (app.mode === 'show') drawShowChart();
   drawShown();
   updateBird();
 };
@@ -297,7 +312,7 @@ function fillQBird() {
   const unit = unitOf(P);
   const val = x => (x === null || x === undefined ? t('noRecord') : `${num(x, P)} ${unit}`);
   const gebvShown = q.rank === 'gebv' || app.mode === 'qlab';
-  const hand = app.mode === 'qlab' && $('#q-method')?.value === 'hand' && !f.keep.m.length;
+  const hand = app.mode === 'qlab' && $('#q-method')?.value === 'hand' && !f.keep.m.length && f.birds.includes(b);
   card.append(...[h('div', { class: 'cardhead' }, h('h3', { id: 'bird-title' }, (state.lang === 'th' ? sex + 'เหลืองหางขาว' : 'Leung Hang Khao ' + sex)),
     h('button', { class: 'x', 'aria-label': t('close'), onclick: closeBird }, '×')),
     dl([[t(P.trait === 'weight' ? 'weightWord' : 'eggsWord'), app.mask.has('values') ? t('yourTurn') : val(b.P)],
@@ -350,7 +365,7 @@ function openBird(b) {
 }
 function updateBird() {
   if (!bird) return;
-  const alive = bird.q ? app.flock.birds.includes(bird.q) : app.flock.birds.includes(bird);
+  const alive = bird.q ? app.flock.birds.includes(bird.q) || !!q.pair?.birds.includes(bird.q) : app.flock.birds.includes(bird);
   if (!alive) closeBird(); else fillBird();
 }
 stage.onPick(openBird);
@@ -392,6 +407,7 @@ addEventListener('resize', () => {
 
 /* ---------- links from a lab worksheet ---------- */
 // ?m=<mission id> opens that mission, ?open=list|lab|qlab opens that screen (with &trait=weight|eggs for qlab),
+// ?open=game&code=KHAO opens the Breeder's challenge on a class code, ?open=show&show=bell|tenth|lines|dna|roosters a lecture show,
 // ?lang=en|th sets the language.
 // The worksheet and the game share this site's storage, so the worksheet reads the results by itself.
 function linkIn() {
@@ -403,7 +419,9 @@ function linkIn() {
   ready.then(() => {
     const mi = m && missions.find(x => x.id === m);
     if (mi) go.open(mi);
-    else if (['list', 'lab', 'qlab'].includes(open)) {
+    else if (['list', 'lab', 'qlab', 'show', 'game'].includes(open)) {
+      if (open === 'show') presetShow(p.get('show'));
+      if (open === 'game') presetGame(p.get('code'));
       if (open === 'qlab' && p.get('trait')) presetQLab({ trait: p.get('trait') });
       show(open);
     }
@@ -420,4 +438,4 @@ stage.init(p => { progress = Math.min(1, p); if (app.mode === 'cover') renderCov
   .catch(e => console.error(e))
   .finally(() => { progress = 1; if (app.mode === 'cover') { renderCover(); layout(); } else if (isPlay()) { layout(); drawData(); } });
 document.fonts?.ready.then(() => { layout(); if (isPlay()) drawData(); });
-window.flockDebug = { app, state, show, go, seedCode, stage, get missions() { return missions; }, current: runner.current };
+window.flockDebug = { app, state, show, go, seedCode, stage, get missions() { return missions; }, current: runner.current, currentShow, currentGame, q };

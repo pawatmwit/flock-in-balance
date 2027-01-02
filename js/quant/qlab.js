@@ -8,7 +8,7 @@ import { TRAITS } from './qsim.js';
 import { play } from '../audio.js';
 import { state, save } from '../ui/store.js';
 
-let P = { trait: 'weight', h2: 0.4, keepM: 4, keepF: 10, method: 'phenotype', acc: 0.6 };
+let P = { trait: 'weight', h2: 0.4, keepM: 4, keepF: 10, method: 'phenotype', acc: 0.6, dir: 1 };
 let runs = 0;
 const seed = () => 'qlab:' + Date.now().toString(36) + ':' + runs++;
 
@@ -47,7 +47,7 @@ function keepRun() {
     let e = runsNow.find(x => x.id === f._labId);
     if (!e) { e = { id: f._labId, methods: [] }; runsNow.push(e); }
     if (!e.methods.includes(P.method)) e.methods.push(P.method);
-    Object.assign(e, { at: Date.now(), trait: f.params.trait, h2: r2(f.params.h2), keepM: P.keepM, keepF: P.keepF, acc: r2(P.acc),
+    Object.assign(e, { at: Date.now(), trait: f.params.trait, dir: f.params.dir || 1, h2: r2(f.params.h2), keepM: P.keepM, keepF: P.keepF, acc: r2(P.acc),
       gens: f.gen, m0: r2(h[0].meanP), m1: r2(h[h.length - 1].meanP),
       lines: q.lines.map(l => ({ key: l.key, method: l.flock.params.method, gens: l.flock.gen, m0: r2(l.flock.history[0].meanP), m1: r2(l.flock.history[l.flock.history.length - 1].meanP) })) });
     while (runsNow.length > 8) runsNow.shift();
@@ -64,7 +64,7 @@ function set(partial) {
     return;
   }
   if ('method' in partial) { q.rank = P.method === 'gebv' ? 'gebv' : 'phenotype'; q.hand = new Set(); q.flock.birds.forEach(b => (b.kept = false)); q.flock.keep = { m: [], f: [] }; }
-  setParams({ h2: P.h2, keepM: P.keepM, keepF: P.keepF, acc: P.acc, method: P.method === 'hand' ? 'phenotype' : P.method });
+  setParams({ h2: P.h2, keepM: P.keepM, keepF: P.keepF, acc: P.acc, dir: P.dir, method: P.method === 'hand' ? 'phenotype' : P.method });
   renderQLab();
 }
 
@@ -91,6 +91,7 @@ export function renderQLab(warn) {
     h('p', { class: 'small' }, t('qLabIntro')),
     select('trait', t('c_trait'), [['weight', t('tr_weight')], ['eggs', t('tr_eggs')]], P.trait, v => set({ trait: v })),
     select('method', t('c_method'), ['phenotype', 'gebv', 'random', 'hand'].map(m => [m, t('m_' + m)]), P.method, v => set({ method: v })),
+    P.method === 'phenotype' || P.method === 'gebv' ? select('dir', t('c_dir'), [['1', t('dirUp')], ['-1', t('dirDown')]], String(P.dir), v => set({ dir: +v })) : null,
     P.method === 'hand' ? h('p', { class: 'small' }, t('handNote'), ' ', h('b', {}, t('handCount', { m: handKept.filter(b => b.sex === 'm').length, f: handKept.filter(b => b.sex === 'f').length }))) : null,
     h('div', { class: 'row' },
       P.method !== 'hand' ? btn('choose', t('selectB'), () => { selectParents(P.method); renderQLab(); }) : null,
@@ -108,7 +109,9 @@ export function renderQLab(warn) {
     h('div', { class: 'row' },
       f.gen === 0 && !q.lines.length ? btn('control', t('controlB'), () => { addLine('control', 'random', seed()); app.tab = 'resp'; changed(); renderQLab(); }, 'small') : null,
       f.gen === 0 && !q.lines.some(l => l.flock.params.method === other) && P.method !== 'hand' && P.method !== 'random' ? btn('compare', t('compareB'), () => { addLine('compare', other, seed()); app.tab = 'resp'; changed(); renderQLab(); }, 'small') : null,
+      f.gen === 0 && !q.pair && P.method === 'phenotype' && !sexLimited ? btn('opposite', t('oppositeB'), () => { addLine('opposite', 'phenotype', seed(), { dir: -P.dir, pair: true, color: '#2e4f86' }); app.tab = 'resp'; changed(); renderQLab(); }, 'small') : null,
       btn('new', t('newFlock'), () => newQFlock({ ...P, method: P.method === 'hand' ? 'phenotype' : P.method }, seed()).then(() => renderQLab()), 'small')),
+    q.pair ? h('p', { class: 'small' }, t('oppositeNote')) : null,
     sexLimited ? h('p', { class: 'small' }, t('noRecordM')) : null,
     h('p', { class: 'small' }, t('qLabNext')),
     f.gen >= 200 ? h('p', { class: 'warn' }, t('genLimitQ')) : null].filter(Boolean));

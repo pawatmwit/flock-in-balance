@@ -1,4 +1,4 @@
-// Everything thrown, rolled and glazed: the dish, the coop, sugar palms, jars, basket, shrubs, nests.
+// Everything thrown, rolled and glazed: the dish, the coop, sugar palms, basket, shrubs, nests.
 // All procedural, merged into a handful of meshes.
 import * as THREE from 'three';
 import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
@@ -172,7 +172,7 @@ export function buildDish() {
 const C = new THREE.Color(), C2 = new THREE.Color();
 const V = new THREE.Vector3();
 
-class Kiln {
+export class Kiln {
   constructor(seed) { this.random = rng(seed); this.glazed = []; this.matte = []; }
   // colour a piece: base colour, darker towards the bottom where glaze pools, a little mottling
   add(bucket, geometry, color, { pos, rot, scale, pool = 0.25, mottle = 0.07, top } = {}) {
@@ -227,8 +227,8 @@ class Kiln {
   }
 }
 
-const turned = (pts, seg = 28) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
-const tube = (points, r, seg = 24, sides = 6) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), seg, r, sides);
+export const turned = (pts, seg = 28) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+export const tube = (points, r, seg = 24, sides = 6) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), seg, r, sides);
 
 // a fan leaf of the sugar palm: pleated, pointed tips, drooping a little
 function fan(radius, span, droop) {
@@ -330,19 +330,6 @@ function coop(k) {
   for (let i = 0; i < 4; i++) k.add('matte', new THREE.BoxGeometry(0.34, 0.025, 0.03), '#6f452d', { pos: [0, 0.47 - i * 0.12, 0.49 + i * 0.155] });
 }
 
-// ตุ่มมังกร, here plain glaze with incised lines
-function jar(k, color, top) {
-  k.add('glazed', turned([[0.001, 0], [0.19, 0], [0.21, 0.02], [0.3, 0.17], [0.35, 0.34], [0.34, 0.48], [0.27, 0.61], [0.185, 0.68], [0.17, 0.72], [0.215, 0.755], [0.22, 0.79], [0.175, 0.8], [0.15, 0.74], [0.16, 0.66], [0.001, 0.6]], 36), color, { top, pool: 0.4, mottle: 0.1 });
-  for (const [y, r] of [[0.2, 0.313], [0.23, 0.322], [0.57, 0.3]]) k.add('glazed', new THREE.TorusGeometry(r, 0.006, 4, 48), '#d2a45c', { pos: [0, y, 0], rot: [Math.PI / 2, 0, 0], pool: 0 });
-  const wave = [];
-  for (let i = 0; i <= 64; i++) {
-    const a = (i / 64) * TAU, y = 0.4 + Math.sin(a * 7) * 0.06;
-    const r = 0.355 - (y - 0.34) ** 2 * 0.6;
-    wave.push([Math.cos(a) * r, y, Math.sin(a) * r]);
-  }
-  k.add('glazed', tube(wave, 0.009, 128, 4), '#d9ae62', { pool: 0 });
-}
-
 // สุ่มไก่, an open dome of split bamboo
 function basket(k) {
   const R = 0.46, H = 0.52;
@@ -371,7 +358,7 @@ function shrub(k, size, colors) {
   }
 }
 
-function tuft(k, n = 11) {
+export function tuft(k, n = 11) {
   const r = k.random;
   for (let i = 0; i < n; i++) {
     const a = r() * TAU, out = 0.04 + r() * 0.1, h = 0.12 + r() * 0.17;
@@ -410,8 +397,6 @@ export function buildProps() {
   k.at(-3.5, -1.15, 0, 1, () => palm(k, 2.35, -0.2));
   k.at(-3.3, -1.9, 0, 0.9, () => palm(k, 1.8, -0.12));
   k.at(2.05, -3.05, 0, 1, () => palm(k, 2.1, 0.22));
-  k.at(2.72, -2.12, 0.4, 0.95, () => jar(k, '#6d4023', '#a9762f'));
-  k.at(3.2, -1.52, 1.7, 0.66, () => jar(k, '#3f6a58', '#86a88c'));
   k.at(0.35, -3.32, 0.3, 0.9, () => basket(k));
   const green = ['#3f6249', '#557a4e', '#2f5443', '#6a8652'];
   for (const [x, z, s] of [[-0.95, -3.42, 0.3], [-0.55, -3.55, 0.22], [1.4, -3.35, 0.26], [3.4, -0.95, 0.24], [-3.55, -0.35, 0.26], [2.9, -2.55, 0.2]]) k.at(x, z, x, 1, () => shrub(k, s, green));

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from '../../vendor/RoomEnvironment.js';
 import { asset, canvasTexture, rng, TAU } from './util.js';
 import { buildDish, buildProps } from './pottery.js';
+import { buildDragonJars } from './ong.js';
 
 export function buildStage(renderer) {
   const scene = new THREE.Scene();
@@ -18,7 +19,7 @@ export function buildStage(renderer) {
   key.castShadow = true;
   key.shadow.mapSize.set(1536, 1536);
   const c = key.shadow.camera;
-  c.left = -5.2; c.right = 5.2; c.top = 5.2; c.bottom = -5.2; c.near = 2; c.far = 22;
+  c.left = -5.8; c.right = 5.2; c.top = 5.2; c.bottom = -6.4; c.near = 2; c.far = 22;
   key.shadow.radius = 5;
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.025;
@@ -30,6 +31,11 @@ export function buildStage(renderer) {
 
   scene.add(buildDish());
   scene.add(buildProps());
+  scene.add(buildDragonJars([
+    { x: 2.62, z: -2.08, s: 1.22, turn: 0.6, dark: 0.15 },
+    { x: 3.2, z: -1.16, s: 0.92, turn: -1.35, dark: 0.85 },
+    { x: 1.78, z: -2.78, s: 0.8, turn: 2.2, dark: 0.85 },
+  ]));
   return { scene, key };
 }
 

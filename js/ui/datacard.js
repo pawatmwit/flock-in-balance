@@ -10,7 +10,7 @@ import { q } from '../quant/qapp.js';
 export const TABS = ['square', 'graph', 'test', 'fne'];
 export const QTABS = ['dist', 'resp', 'po'];
 // the views of the part being played: Hardy-Weinberg or quantitative
-export const tabsNow = () => (app.quant ? QTABS : TABS);
+export const tabsNow = () => (app.mode === 'game' ? ['resp'] : app.mode === 'show' ? ['dist', 'resp'] : app.quant ? QTABS : TABS);
 let closed = false, card, tabsEl, body;
 
 export function buildDataCard(onFold) {
@@ -30,6 +30,11 @@ export function setTab(k) {
   if (app.sheet !== 'main') app.sheet = k;
   play('tick', 0, .2);
   changed();
+}
+// one view of part 2 drawn into another element (phones: under the caption of a show). brief leaves out the tables.
+export function drawInto(el, tab, brief) {
+  (tab === 'dist' ? drawDist : tab === 'po' ? drawPO : drawResp)(el, { flock: app.flock, lines: q.lines, mask: app.mask, rank: q.rank, genetic: app.showGenetic });
+  if (brief) for (const c of [...el.children].slice(1)) c.remove();
 }
 export function drawData() {
   if (!body || !app.flock || $('#data').hidden) return;

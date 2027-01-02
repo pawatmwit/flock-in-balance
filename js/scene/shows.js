@@ -1,11 +1,11 @@
 // Timed sequences: a new generation, flood, hawk, arrivals, a mutation.
 // A show is { dur, update(t, dt), end() }. end() must leave the final state whenever it is called.
-import { walkTo } from './behave.js';
+import { walkTo, walkRoute } from './behave.js';
+import { wayIn } from './bridge.js';
 import { clamp, ease, backOut, lerp, hash } from './util.js';
 
 const NESTS = [[-2.75, 1.15], [2.75, 1.05], [-2.85, -0.35], [2.85, -0.4], [0.05, 2.9]];
 const AWAY = { x: -2.3, z: -2.75 };
-const ENTRY = { x: -4.25, z: 1.15 };
 
 const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
 const jit = (id, k) => (hash(id + k) % 1000) / 1000;
@@ -26,11 +26,12 @@ export function hatching(v, old, fresh, places, migrants) {
     b.grow = 0; b.held = true;
     b.wait = jit(b.id, 'w') * 0.4;
   });
-  arriving.forEach((b) => { b.grow = 0; });
-  let came = false;
+  // they set out while the eggs are hatching
+  if (arriving.length) enter(arriving, places, 1.1);
 
   return {
-    dur: 4.1,
+    dur: arriving.length ? Math.max(4.1, 1.2 + crossing(arriving.length)) : 4.1,
+    bridge: arriving.length > 0,
     update(t) {
       const nest = ease(span(t, 0, 0.35)) * (1 - ease(span(t, 3.4, 3.95)));
       hens.forEach((b, i) => {
@@ -62,15 +63,9 @@ export function hatching(v, old, fresh, places, migrants) {
         const g = span(t, 3.05 + w * 0.8, 3.7 + w * 0.8);
         b.grow = g <= 0 ? 0 : lerp(0.35, 1, backOut(g));
       }
-      if (!came && t > 2.0 && arriving.length) {
-        came = true;
-        arriving.forEach((b, i) => enter(b, places.get(b.id), 1.7, i * 0.06));
-      }
-      for (const b of arriving) b.grow = came && b.path && b.path.t > 0 ? ease(span(b.path.t, 0, 0.3)) : came && !b.path ? 1 : 0;
-      v.fx.path.visible = came && t < 3.95;
+      arriving.forEach(showUp);
     },
     end() {
-      v.fx.path.visible = false;
       old.forEach((b) => v.drop(b));
       for (const b of fresh) {
         b.grow = 1; b.held = false; b.crouchT = 0;
@@ -80,19 +75,26 @@ export function hatching(v, old, fresh, places, migrants) {
   };
 }
 
-function enter(b, place, dur, delay) {
-  b.x = ENTRY.x + jit(b.id, 'x') * 0.2;
-  b.z = ENTRY.z + jit(b.id, 'z') * 0.4 - 0.2;
-  b.heading = Math.PI / 2;
-  walkTo(b, place, dur, delay);
+// New birds come over the bridge one behind the other. hurry 1 is a walk, 2 a trot.
+const gap = (n, hurry) => Math.min(0.3 / hurry, (hurry > 1 ? 1.1 : 3.2) / Math.max(1, n));
+const CROSS = 4.3;
+const crossing = (n, hurry = 1) => CROSS / hurry + gap(n, hurry) * (n - 1);
+function enter(list, places, start = 0, hurry = 1) {
+  const g = gap(list.length, hurry);
+  list.forEach((b, i) => { const p = places.get(b.id); walkRoute(b, wayIn(b.id, p), p.h, CROSS / hurry, start + i * g); b.grow = 0; });
 }
+const showUp = (b) => { b.grow = b.path ? ease(span(b.path.t, 0, 0.35)) : 1; };
 
 // quick: the old birds dip out, the new ones pop in
-export function swap(v, old, fresh, places) {
+export function swap(v, old, all, places, migrants = new Set()) {
+  const arriving = all.filter((b) => migrants.has(b.id)), fresh = all.filter((b) => !migrants.has(b.id));
+  if (arriving.length) enter(arriving, places, 0.1, 2);
   fresh.forEach((b) => { walkTo(b, places.get(b.id), 0); b.grow = 0; });
   return {
-    dur: 0.75,
+    dur: arriving.length ? 0.2 + crossing(arriving.length, 2) : 0.75,
+    bridge: arriving.length > 0,
     update(t) {
+      arriving.forEach(showUp);
       for (const b of old) {
         const k = ease(span(t, jit(b.id, 'o') * 0.1, 0.28 + jit(b.id, 'o') * 0.1));
         b.grow = 1 - k; b.y = -0.08 * k;
@@ -106,6 +108,7 @@ export function swap(v, old, fresh, places) {
     end() {
       old.forEach((b) => v.drop(b));
       fresh.forEach((b) => { b.grow = 1; b.y = 0; });
+      arriving.forEach((b) => { b.grow = 1; if (b.path) walkTo(b, places.get(b.id), 0); });
     },
   };
 }
@@ -183,20 +186,18 @@ export function hawkStill(v) {
   };
 }
 
-// new birds walk in from the side by a path
+// new birds walk in over the bridge
 export function arrival(v, coming, leaving, places) {
-  coming.forEach((b, i) => { enter(b, places.get(b.id), 2.1, 0.15 + i * 0.07); b.grow = 0; });
+  enter(coming, places, 0.5);
   leaving.forEach((b) => walkTo(b, { x: 4.3, z: b.z * 0.4 - 1, h: Math.PI / 2 }, 2));
-  const dur = 2.6 + coming.length * 0.07;
   return {
-    dur,
+    dur: coming.length ? 0.6 + crossing(coming.length) : 2.6,
+    bridge: coming.length > 0,
     update(t) {
-      v.fx.path.visible = t < dur - 0.1;
-      for (const b of coming) b.grow = b.path ? ease(span(b.path.t, 0, 0.3)) : 1;
+      coming.forEach(showUp);
       for (const b of leaving) b.grow = 1 - ease(span(t, 1.2, 2.1));
     },
     end() {
-      v.fx.path.visible = false;
       leaving.forEach((b) => v.drop(b));
       coming.forEach((b) => { b.grow = 1; if (b.path) walkTo(b, places.get(b.id), 0); });
     },
