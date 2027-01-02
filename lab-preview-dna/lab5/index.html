@@ -125,6 +125,7 @@ window.D2P = (function(){
     if (o.seq && s.seq !== o.seq){ s.seq = o.seq; s.tau.helix = 0; }
     if (o.gene && s.gene !== o.gene){ s.gene = o.gene; s.tau.rep = 0; s.tau.trn = 0; s.tau.trl = 0; }
     if (o.restart) s.tau[o.tab] = 0;
+    if (o.step != null) s.tau[o.tab] = o.step; // open at a given step (0 = first)
     write(s);
   }
   /* ---------- the 3D page over the worksheet ---------- */
