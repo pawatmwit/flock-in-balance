@@ -2,10 +2,13 @@
 import { $, reduced } from './dom.js';
 import { flatScene } from './flat.js';
 
+let markReady;
+const whenReady = new Promise(r => { markReady = r; }); // resolves when the 3D (or flat) picture can be used
 let scene = null, pick = () => {}, birds = [], insets = null, formationNow = ['free', {}], cover = false, selected = null;
 
 export const stage = {
   flat: false,
+  whenReady,
   get ready() { return !!scene; },
   get scene() { return scene; },
   async init(onProgress) {
@@ -30,6 +33,7 @@ export const stage = {
     scene.cover(cover);
     scene.setFormation(...formationNow);
     onProgress?.(1);
+    markReady();
   },
   onPick(cb) { pick = cb; },
   setBirds(list) { birds = list; scene?.setBirds(list, { total: list.length }); },

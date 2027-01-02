@@ -162,7 +162,7 @@ export function drawPO(el, { flock, mask }) {
   if (P.sexLimited) { el.append(h('p', { class: 'small' }, t('poEggs'))); return; }
   const po = flock.parentChick();
   if (!po.pts.length) { el.append(h('p', { class: 'small' }, t('poFirst'))); return; }
-  const W = Math.max(240, el.clientWidth || 320), H = 240, L = 46, R = 12, T = 10, B = 40;
+  const W = Math.max(240, el.clientWidth || 320), H = 240, L = 56, R = 12, T = 10, B = 40;
   const xs = po.pts.map(p => p.x), ys = po.pts.map(p => p.y);
   const lo = Math.min(...xs, ...ys) - P.sd * 0.2, hi = Math.max(...xs, ...ys) + P.sd * 0.2;
   const X = v => L + ((v - lo) / (hi - lo)) * (W - L - R), Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
@@ -178,7 +178,7 @@ export function drawPO(el, { flock, mask }) {
     s.append(svg('path', { d: `M${X(x0)} ${Y(f(x0))}L${X(x1)} ${Y(f(x1))}`, stroke: BROWN, 'stroke-width': 2.2 }));
   }
   s.append(text((L + W - R) / 2, H - 5, `${t('parentsAxis')} (${unit})`, { 'text-anchor': 'middle', class: 'soft' }));
-  s.append(text(12, T + (H - T - B) / 2, `${t('chickAxis')} (${unit})`, { 'text-anchor': 'middle', class: 'soft', transform: `rotate(-90 12 ${T + (H - T - B) / 2})` }));
+  s.append(text(11, T + (H - T - B) / 2, `${t("chickAxis")} (${unit})`, { 'text-anchor': 'middle', class: 'soft', transform: `rotate(-90 12 ${T + (H - T - B) / 2})` }));
   el.append(h('div', { class: 'chart' }, s));
   el.append(h('table', { class: 'data' }, h('tbody', {},
     h('tr', {}, h('td', {}, t('slopeWord')), h('td', {}, mask.has('slope') ? yours() : h('b', {}, stats.fmt(po.slope, 2)))),

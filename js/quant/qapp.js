@@ -20,8 +20,24 @@ export const q = {
 const data = new Map(); // bird id -> the object the scene draws
 
 // the breed's birds are loaded the first time the quantitative part opens
+let waiting = false;
 async function breed() {
-  if (q.ready || !stage.ready || stage.flat) return;
+  if (q.ready || stage.flat) return;
+  if (!stage.ready) {
+    // opened from a link before the 3D picture was up: fetch the breed afterwards and show the flock again
+    if (!waiting) {
+      waiting = true;
+      stage.whenReady.then(async () => {
+        waiting = false;
+        await breed();
+        if (!q.ready || !q.flock || app.flock !== q.flock) return;
+        data.clear();
+        stage.setBirds(sceneBirds());
+        await stage.formation(app.formation, {});
+      });
+    }
+    return;
+  }
   try { q.chick = await stage.scene.useBreed(BREED); q.ready = true; } catch (e) { console.warn('breed', e.message); }
 }
 
