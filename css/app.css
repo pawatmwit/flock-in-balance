@@ -127,7 +127,7 @@ body.narrow .dbody>*{max-width:560px;margin-left:auto;margin-right:auto}
 body.narrow #panel>*{max-width:560px;margin-left:auto;margin-right:auto}
 
 /* runner */
-.mhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.mhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.mhead .small{white-space:nowrap}
 .dots{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 14px;padding:0;list-style:none}
 .dots li{width:8px;height:8px;border-radius:50%;border:1px solid var(--grey)}
 .dots li.past{background:var(--grey)}
