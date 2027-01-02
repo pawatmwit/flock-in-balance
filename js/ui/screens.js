@@ -3,6 +3,7 @@ import { h, clear, $, announce } from './dom.js';
 import { t, T } from '../strings.js';
 import { state, save, missionPoints, clearAll } from './store.js';
 import { maxPoints } from './runner.js';
+import { shows } from '../quant/qshows.js';
 import { buildResult, asText, makePdf, saveFile } from '../result.js';
 
 const page = () => $('#page');
@@ -48,7 +49,9 @@ export function listPage(missions, go) {
   if (two.length) {
     sheet.append(h('h2', { class: 'part', id: 'part2' }, t('part2')), h('p', { class: 'small' }, t('part2Intro')),
       h('ol', { class: 'mlist' }, two.map((m) => item(m, missions.indexOf(m)))),
-      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: go.qlab }, t('qLab'))));
+      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: go.qlab }, t('qLab')), h('button', { class: 'btn', id: 'b-game', onclick: go.game }, t('game'))),
+      h('h3', {}, t('shows')), h('p', { class: 'small' }, t('showsIntro')),
+      h('div', { class: 'row' }, shows.map(s => h('button', { class: 'btn small', id: 'b-show-' + s.id, onclick: () => go.shows(s.id) }, T(s.title)))));
   }
   sheet.append(h('div', { class: 'row' }, h('button', { class: 'btn main', onclick: go.result }, t('result'))));
 }

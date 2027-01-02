@@ -1,9 +1,9 @@
 // The three data views of the quantitative part: Flock (histogram and selection), Response (means over
 // generations), Parents and chicks (scatter with the regression line). Plain SVG, drawn at the width of the box.
 import { h, clear } from '../ui/dom.js';
-import { t } from '../strings.js';
+import { t, T as say } from '../strings.js';
 import * as stats from '../stats.js';
-import { valueOf } from './qapp.js';
+import { q, valueOf } from './qapp.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const GOLD = '#c08a2b', PALE = '#d9ddd6', INK = '#1d2a27', GREEN = '#006e5f', BROWN = '#7b3a24', COBALT = '#2e4f86';
@@ -34,7 +34,7 @@ export function drawDist(el, { flock, mask, rank }) {
   const unit = unitOf(P);
   if (!vals.length) { el.append(h('p', {}, t('noRecord'))); return; }
   // classes: half an SD of the founders (or one per gene step in the gene demonstration)
-  const w = P.demoSpan ? flock.a : (gebv ? Math.sqrt(flock.VA0) : P.sd) * 0.5;
+  const w = P.demoSpan ? flock.a : (gebv ? Math.sqrt(flock.VA0) * P.acc : P.sd) * 0.5;
   let lo = Math.floor(Math.min(...vals) / w - (P.demoSpan ? 0.5 : 0)) * w, hi = Math.ceil(Math.max(...vals) / w + (P.demoSpan ? 0.5 : 0)) * w;
   if (P.demoSpan) { lo = P.mean - P.demoSpan - w / 2; hi = P.mean + P.demoSpan + w / 2; }
   if (hi - lo < 6 * w) { const c = (hi + lo) / 2; lo = c - 3 * w; hi = c + 3 * w; }
@@ -105,12 +105,15 @@ export function drawResp(el, { flock, lines = [], mask, genetic }) {
   if (mask.has('mean') || mask.has('R')) { el.append(h('div', { class: 'covered' }, h('p', { class: 'yours' }, t('covered')))); return; }
   const W = Math.max(240, el.clientWidth || 320), H = 220, L = 46, R = 10, T = 10, B = 40;
   const hist = flock.history;
-  const key = genetic ? 'meanA' : 'meanP';
-  const series = [{ pts: hist.map(e => [e.gen, e[key]]), color: BROWN, width: 2.6, label: lines.length ? t('ln_' + (hist.find(e => e.method)?.method || P.method)) : t('thisLine') }];
-  for (const l of lines) series.push({ pts: l.flock.history.map(e => [e.gen, e[key]]), color: LINE_COL[l.flock.params.method] || '#8a9791', width: 1.8, label: t('ln_' + l.flock.params.method) });
+  // a flock with a pedigree (challenge, too few roosters) is shown at its true level: genes minus inbreeding loss
+  const level = flock.loss !== undefined;
+  const key = level ? 'level' : genetic ? 'meanA' : 'meanP';
+  const nameOf = (method, dir) => t(dir === -1 && method !== 'random' ? 'ln_down' : 'ln_' + method);
+  const series = [{ pts: hist.map(e => [e.gen, e[key]]), color: BROWN, width: 2.6, label: q.label ? say(q.label) : lines.length || P.dir === -1 ? nameOf(hist.find(e => e.method)?.method || P.method, P.dir) : t('thisLine') }];
+  for (const l of lines) series.push({ pts: l.flock.history.map(e => [e.gen, e[key]]), color: l.color || LINE_COL[l.flock.params.method] || '#8a9791', width: 1.8, label: l.label ? say(l.label) : nameOf(l.flock.params.method, l.flock.params.dir) });
   // predicted path: start plus h2 S of each generation so far (selection on records only)
   let pred = null;
-  if (!genetic && !P.sexLimited && hist.some(e => e.S !== null && e.method !== 'gebv')) {
+  if (!level && !genetic && !P.sexLimited && hist.some(e => e.S !== null && e.method !== 'gebv')) {
     let v = hist[0].meanP; pred = [[0, v]];
     for (const e of hist) { if (e.R === null) break; v += e.method === 'gebv' || e.S === null ? e.R : P.h2 * e.S; pred.push([e.gen + 1, v]); }
   }
@@ -128,7 +131,7 @@ export function drawResp(el, { flock, lines = [], mask, genetic }) {
   }
   const gstep = [1, 2, 5, 10, 20, 50].find(k => maxG / k <= 8) || 100;
   for (let g = 0; g <= maxG; g += gstep) s.append(text(X(g), H - 24, String(g), { 'text-anchor': 'middle', class: 'soft' }));
-  s.append(text((L + W - R) / 2, H - 5, t('generation') + `  ·  ${genetic ? t('geneticMean') : t('meanCol')} (${unit})`, { 'text-anchor': 'middle', class: 'soft' }));
+  s.append(text((L + W - R) / 2, H - 5, t('generation') + `  ·  ${level ? t('levelWord') : genetic ? t('geneticMean') : t('meanCol')} (${unit})`, { 'text-anchor': 'middle', class: 'soft' }));
   const path = (pts, attrs) => s.append(svg('path', { d: pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(''), fill: 'none', 'stroke-linejoin': 'round', ...attrs }));
   if (pred && !mask.has('pred')) path(pred, { stroke: BROWN, 'stroke-width': 1.4, 'stroke-dasharray': '5 4', opacity: 0.8 });
   for (const sr of series.slice(1)) path(sr.pts, { stroke: sr.color, 'stroke-width': sr.width });
@@ -137,6 +140,15 @@ export function drawResp(el, { flock, lines = [], mask, genetic }) {
   const legend = h('div', { class: 'legend' }, ...series.map(sr => keyBox(sr.color, sr.label, 'solid')), pred && !mask.has('pred') ? keyBox(BROWN, t('predLine'), 'dashed') : null);
   el.append(h('div', { class: 'chart' }, legend, s));
   if (focused) s.focus();
+
+  if (level) {
+    const head = [q.label ? say(q.label) : t('thisLine'), ...lines.map(l => (l.label ? say(l.label) : ''))];
+    el.append(h('div', { style: 'max-height:210px;overflow:auto' }, h('table', { class: 'data' },
+      h('thead', {}, h('tr', {}, h('th', {}, t('genCol')), head.flatMap(n => [h('th', {}, lines.length ? n : t('levelCol')), h('th', {}, t('Fcol'))]))),
+      h('tbody', {}, hist.map((e, i) => h('tr', {}, h('td', {}, String(e.gen)), [e, ...lines.map(l => l.flock.history[i])].flatMap(x => [h('td', {}, x ? num(x.level, P) : ''), h('td', {}, x ? stats.fmt(x.F, 2) : '')])))))),
+      h('p', { class: 'small', style: 'margin-top:8px' }, t('levelNote')));
+    return;
+  }
 
   // table of the generations, most recent last
   const rows = hist.map(e => h('tr', {}, h('td', {}, String(e.gen)), h('td', {}, num(genetic ? e.meanA : e.meanP, P)),

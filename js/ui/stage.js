@@ -4,7 +4,7 @@ import { flatScene } from './flat.js';
 
 let markReady;
 const whenReady = new Promise(r => { markReady = r; }); // resolves when the 3D (or flat) picture can be used
-let scene = null, pick = () => {}, birds = [], insets = null, formationNow = ['free', {}], cover = false, selected = null;
+let scene = null, pick = () => {}, birds = [], insets = null, formationNow = ['free', {}], cover = false, selected = null, bridgeWanted = false;
 
 export const stage = {
   flat: false,
@@ -31,6 +31,7 @@ export const stage = {
     if (insets) scene.setInsets(insets);
     if (birds.length) scene.setBirds(birds, { total: birds.length });
     scene.cover(cover);
+    scene.bridge?.(bridgeWanted);
     scene.setFormation(...formationNow);
     onProgress?.(1);
     markReady();
@@ -40,6 +41,7 @@ export const stage = {
   async generation(list, opts) { birds = list; await scene?.nextGeneration(list, opts); },
   async formation(name, o) { formationNow = [name, o]; await scene?.setFormation(name, o); },
   async event(name, data) { await scene?.event(name, data); },
+  bridge(on) { bridgeWanted = on; scene?.bridge?.(on); },
   select(id) { selected = id; scene?.select(id); },
   get selected() { return selected; },
   screenOf(id) { return scene?.screenOf(id) ?? null; },

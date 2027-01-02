@@ -1,5 +1,6 @@
 // The farmyard. See docs/BRIEF.md for the contract.
 import * as THREE from 'three';
+import { buildBridge, bridgeHeight } from './bridge.js';
 import { loadParts, mergeToVertexColors, shapeOf, COLORS } from './models.js';
 import { Herd, newPose } from './herd.js';
 import { buildStage, buildBackdrop, buildBlobs } from './stage.js';
@@ -43,14 +44,16 @@ export async function createScene({ canvas, onProgress, reducedMotion = false, q
     onProgress?.(++done / (names.length + 1));
   }));
 
-  const { scene, key } = buildStage(renderer);
+  const { scene, key } = buildStage(renderer, invalidate);
   const backdrop = buildBackdrop(invalidate);
   const blobs = buildBlobs(maxBirds * 2 + 40);
   const square = buildSquare();
   const pens = buildPens(12);
   const eggs = buildEggs(loaded.egg_white, loaded.egg_white_open, maxBirds + 10);
   const fx = buildEffects();
-  scene.add(blobs.mesh, square.group, pens.group, eggs.group, fx.group);
+  const bridge = buildBridge();
+  let bridgeOn = false;
+  scene.add(bridge.group, blobs.mesh, square.group, pens.group, eggs.group, fx.group);
 
   const herds = {};
   const kinds = KINDS.slice();        // every herd drawn each frame, the other breeds are added when asked for
@@ -228,6 +231,9 @@ export async function createScene({ canvas, onProgress, reducedMotion = false, q
     cam.state.cover = ease(coverAmount);
     cam.tilt(formation, calm ? 1 : 1 - Math.exp(-dt * 3.2));
 
+    if (bridge.update(bridgeOn || !!show?.bridge, dt, calm)) { renderer.shadowMap.needsUpdate = true; key.shadow.needsUpdate = true; }
+    cam.state.wide = ease(bridge.amount);
+
     const world = { free: formation === 'free', calm, camera: cam.camera, selected, random };
     const everyone = ghosts.length ? shown.concat(ghosts) : shown;
     for (const b of everyone) behave(b, dt, world);
@@ -254,6 +260,7 @@ export async function createScene({ canvas, onProgress, reducedMotion = false, q
         grow *= 1 - ease(coverAmount) * clamp((b.z + 0.1) * 2, 0, 1);
         if (grow < 0.6) grow = 0;
       }
+      if (b.path?.pts) floor += bridgeHeight(b.x, b.z);
       const y = b.y;
       b.y = y + floor;
       herds[b.kind].add(b, grow);
@@ -479,7 +486,7 @@ export async function createScene({ canvas, onProgress, reducedMotion = false, q
         startLoop();
         return Promise.resolve(info);
       }
-      const s = speed === 'quick' || reducedMotion ? shows.swap(api, ghosts.slice(), fresh, places) : shows.hatching(api, ghosts.slice(), fresh, places, walkers);
+      const s = speed === 'quick' || reducedMotion ? shows.swap(api, ghosts.slice(), fresh, places, reducedMotion ? undefined : walkers) : shows.hatching(api, ghosts.slice(), fresh, places, walkers);
       const end = s.end;
       s.end = () => { end(); ghosts = []; forget(); };
       const done = play(s);
@@ -570,6 +577,9 @@ export async function createScene({ canvas, onProgress, reducedMotion = false, q
       if (!s) return Promise.resolve();
       return play(s);
     },
+
+    // the neighbor's yard and the bridge stay while gene flow is on
+    bridge(on) { if (bridgeOn === !!on) return; bridgeOn = !!on; dirty = true; startLoop(); },
 
     select,
     on(name, cb) {

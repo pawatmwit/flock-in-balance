@@ -20,7 +20,7 @@ export function buildCamera(canvas, { onChange, onTap }) {
   const target = new THREE.Vector3(0, 0, -0.15);
   const probe = new THREE.PerspectiveCamera(28, 1, 0.1, 80);
   const v = new THREE.Vector3();
-  const state = { az: HOME.az, el: HOME.el, base: TILT.free, zoom: 1, w: 1, h: 1, insets: { top: 0, right: 0, bottom: 0, left: 0 }, cover: 0, time: 0 };
+  const state = { az: HOME.az, el: HOME.el, base: TILT.free, zoom: 1, w: 1, h: 1, insets: { top: 0, right: 0, bottom: 0, left: 0 }, cover: 0, wide: 0, time: 0 };
 
   const aim = (cam, az, el, dist, at) => {
     cam.position.set(at.x + Math.sin(az) * Math.cos(el) * dist, at.y + Math.sin(el) * dist, at.z + Math.cos(az) * Math.cos(el) * dist);
@@ -77,7 +77,7 @@ export function buildCamera(canvas, { onChange, onTap }) {
     const az = lerp(state.az, Math.sin(state.time * 0.09) * 0.34 + state.az * 0.5, c);
     const el = lerp(clamp(state.base + state.el, 0.4, 1.3), lerp(0.23, 0.6, tall), c);
     const coverDist = lerp(6.1, Math.max(6.1, (2.25 * h) / (fw * 0.249)), tall);
-    const dist = lerp(f.dist * state.zoom, coverDist * state.zoom, c);
+    const dist = lerp(f.dist * state.zoom * (1 + 0.17 * state.wide), coverDist * state.zoom, c);
     at.lerpVectors(target, coverAt, c);
     camera.aspect = w / h;
     camera.near = 0.3; camera.far = 140;

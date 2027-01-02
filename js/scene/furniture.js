@@ -281,21 +281,9 @@ export function buildEffects() {
   glint.visible = false;
   glint.renderOrder = 6;
 
-  // stepping stones for birds that come from the neighbour
-  const path = new THREE.Group();
-  const stone = new THREE.CylinderGeometry(0.17, 0.19, 0.035, 14);
-  const stoneMat = glaze({ color: 0xb59572, roughness: 0.6 });
-  for (let i = 0; i < 9; i++) {
-    const s = new THREE.Mesh(stone, stoneMat);
-    s.position.set(-3.75 + i * 0.22, 0.24 * Math.max(0, 1 - i / 2.5) + 0.012, 1.15 + Math.sin(i * 1.9) * 0.14 - i * 0.04);
-    s.scale.setScalar(0.65 + ((i * 7) % 5) * 0.08);
-    path.add(s);
-  }
-  path.visible = false;
-
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.017, 10, 64).rotateX(Math.PI / 2), glaze({ color: 0xd8a441, roughness: 0.25 }));
   ring.visible = false;
 
-  group.add(water, hawk, glint, path, ring);
-  return { group, water, ripples, hawk, glint, path, ring };
+  group.add(water, hawk, glint, ring);
+  return { group, water, ripples, hawk, glint, ring };
 }

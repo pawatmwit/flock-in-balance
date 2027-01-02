@@ -456,7 +456,9 @@ export const glossary = [
 const ref = (key, text, doi, url) => ({ key, text, doi: doi || null, url: doi ? `https://doi.org/${doi}` : url });
 export const references = [
   ref('Bulmer', 'Bulmer MG. (1971). The effect of selection on genetic variability. The American Naturalist 105(943): 201.', '10.1086/282718'),
+  ref('Dunnington', 'Dunnington EA, Honaker CF, McGilliard ML, Siegel PB. (2013). Phenotypic responses of chickens to long-term, bidirectional selection for juvenile body weight: historical perspective. Poultry Science 92(7): 1724.', '10.3382/ps.2013-03069'),
   ref('Falconer', 'Falconer DS, Mackay TFC. (1996). Introduction to quantitative genetics. 4th ed. Longman, Harlow.', null, null),
+  ref('Flock', 'Flock DK, Ameli H, Glodek P. (1991). Inbreeding and heterosis effects on quantitative traits in a White Leghorn population under long-term reciprocal recurrent selection. British Poultry Science 32(3): 451.', '10.1080/00071669108417370'),
   ref('García-Ruiz', 'Garc\u00eda-Ruiz A, Cole JB, VanRaden PM, Wiggans GR, Ruiz-L\u00f3pez FJ, Van Tassell CP. (2016). Changes in genetic selection differentials and generation intervals in US Holstein dairy cattle as a result of genomic selection. PNAS 113(28): E3995.', '10.1073/pnas.1519061113'),
   ref('Lush', 'Lush JL. (1937). Animal breeding plans. Collegiate Press, Ames, Iowa.', null, null),
   ref('Meuwissen', 'Meuwissen THE, Hayes BJ, Goddard ME. (2001). Prediction of total genetic value using genome-wide dense marker maps. Genetics 157(4): 1819.', '10.1093/genetics/157.4.1819'),
@@ -469,6 +471,7 @@ export const about = t(`<p><b>Part 2, quantitative traits.</b> The birds are Leu
 <li>Roosters and hens have the same mean weight. Real roosters are heavier.</li>
 <li>Hens have as near the same number of chicks as possible, and each rooster kept mates at random with the hens kept.</li>
 <li>A GEBV has exactly the accuracy set. Real GEBV need a large reference population.</li>
+<li>In the Breeder\u2019s challenge and the show "Too few roosters", inbreeding F is worked out from the pedigree, and each 1 % of F lowers egg number by 0.3 %. That figure is close to one for White Leghorns (Flock et al. 1991). It has not been measured in Thai native chickens. The missions and the lab leave this loss out.</li>
 </ul>`,
 `<p><b>ภาค 2 ลักษณะปริมาณ</b> ไก่ในภาคนี้เป็นตุ๊กตาเซรามิกไก่เหลืองหางขาวจาก Chicken &amp; Egg สิ่งที่ภาคนี้ทำให้ง่ายลง</p>
 <ul>
@@ -477,4 +480,5 @@ export const about = t(`<p><b>Part 2, quantitative traits.</b> The birds are Leu
 <li>พ่อไก่และแม่ไก่มีน้ำหนักเฉลี่ยเท่ากัน ของจริงพ่อไก่หนักกว่า</li>
 <li>แม่ไก่แต่ละตัวมีลูกจำนวนเท่ากันหรือใกล้เคียงกันที่สุด และพ่อไก่ที่คัดไว้ผสมกับแม่ไก่ที่คัดไว้แบบสุ่ม</li>
 <li>GEBV มีความแม่นยำตามที่กำหนดพอดี ของจริงต้องอาศัยประชากรอ้างอิงขนาดใหญ่</li>
+<li>ในเกมประลองนักปรับปรุงพันธุ์และการสาธิต "พ่อไก่น้อยเกินไป" ค่าเลือดชิด F คำนวณจากพันธุ์ประวัติ และ F ทุก 1% ทำให้จำนวนไข่ลดลง 0.3% ตัวเลขนี้ใกล้เคียงค่าในไก่เล็กฮอร์นขาว (Flock และคณะ 1991) ยังไม่มีการวัดในไก่พื้นเมืองไทย ส่วนภารกิจและห้องทดลองไม่ได้รวมผลนี้</li>
 </ul>`);

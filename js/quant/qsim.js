@@ -142,7 +142,8 @@ export class QFlock {
       for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(this.rng() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
       const scored = shuffled.filter(b => this.score(b, method) !== null);
       if (method === 'random' || !scored.length) return shuffled.slice(0, n);
-      return scored.sort((a, b) => this.score(b, method) - this.score(a, method)).slice(0, n);
+      const dir = P.dir === -1 ? -1 : 1; // -1 keeps the lowest birds (the light line)
+      return scored.sort((a, b) => dir * (this.score(b, method) - this.score(a, method))).slice(0, n);
     };
     const m = pick('m', P.keepM), f = pick('f', P.keepF);
     this.birds.forEach(b => (b.kept = false));
