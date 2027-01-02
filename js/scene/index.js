@@ -44,7 +44,7 @@ export async function createScene({ canvas, onProgress, reducedMotion = false, q
     onProgress?.(++done / (names.length + 1));
   }));
 
-  const { scene, key } = buildStage(renderer);
+  const { scene, key } = buildStage(renderer, invalidate);
   const backdrop = buildBackdrop(invalidate);
   const blobs = buildBlobs(maxBirds * 2 + 40);
   const square = buildSquare();

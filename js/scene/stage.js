@@ -5,7 +5,7 @@ import { asset, canvasTexture, rng, TAU } from './util.js';
 import { buildDish, buildProps } from './pottery.js';
 import { buildDragonJars } from './ong.js';
 
-export function buildStage(renderer) {
+export function buildStage(renderer, redraw) {
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer);
   const room = new RoomEnvironment();
@@ -32,10 +32,10 @@ export function buildStage(renderer) {
   scene.add(buildDish());
   scene.add(buildProps());
   scene.add(buildDragonJars([
-    { x: 2.62, z: -2.08, s: 1.22, turn: 0.6, dark: 0.15 },
-    { x: 3.2, z: -1.16, s: 0.92, turn: -1.35, dark: 0.85 },
-    { x: 1.78, z: -2.78, s: 0.8, turn: 2.2, dark: 0.85 },
-  ]));
+    { x: 2.74, z: -2.06, s: 0.66, turn: 0.6, dark: false, lid: true },
+    { x: 3.2, z: -1.5, s: 0.54, turn: -1.35, dark: true },
+    { x: 2.22, z: -2.52, s: 0.46, turn: 2.2, dark: true, lid: true },
+  ], redraw));
   return { scene, key };
 }
 

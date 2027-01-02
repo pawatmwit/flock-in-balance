@@ -7,7 +7,7 @@ export const HEIGHT = { f: 0.55, m: 0.66 };
 
 // props at the back of the dish that a wandering bird walks round
 export const OBSTACLES = [
-  { x: -2.6, z: -2.5, r: 0.75 }, { x: 2.62, z: -2.08, r: 0.72 }, { x: 3.2, z: -1.16, r: 0.58 }, { x: 1.78, z: -2.78, r: 0.52 }, { x: 0.2, z: -3.25, r: 0.4 },
+  { x: -2.6, z: -2.5, r: 0.75 }, { x: 2.74, z: -2.06, r: 0.46 }, { x: 3.2, z: -1.5, r: 0.4 }, { x: 2.22, z: -2.52, r: 0.36 }, { x: 0.2, z: -3.25, r: 0.4 },
 ];
 
 export function makeBird(data, random) {
